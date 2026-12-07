@@ -2,26 +2,41 @@
 // Dragão de rolagem: um dragão oriental (a cabeça é a mesma da logo) que funciona
 // como a barra de rolagem do site, no lado direito.
 // - A cabeça é a alça: dá para arrastar com mouse ou dedo, ou usar as setas do teclado quando ela tem foco.
+// - Cabeça, patas e cauda são as mesmas peças da logo v3 (dragon-parts.ts); o corpo é desenhado
+//   como na logo: grosso no pescoço, afinando até a cauda, com espinhos no dorso.
 // - O corpo dourado vai se formando atrás da cabeça; o trilho pontilhado mostra o caminho que falta.
 // - A rolagem normal (roda do mouse, teclado, leitor de tela) continua funcionando igual.
-// - Com animações desligadas, o corpo aparece inteiro e parado; só a cabeça acompanha a posição.
+// - Com animações desligadas, não há ondulação nem suavidade: o corpo só cresce junto com a rolagem.
 // - Clicar na cabeça sem arrastar (ou Enter com foco nela) volta ao topo.
 // - Marcas no trilho mostram onde começa cada seção; clicar numa marca vai até ela (só com mouse:
 //   no teclado e no leitor de tela, o menu do topo faz o mesmo).
 // - Segredo: código Konami (↑↑↓↓←→←→BA), digitar "ryujin" ou tocar 5 vezes na cabeça no topo da página.
 import { useT, type Lang } from '../i18n/ui';
+import * as partesV3 from './dragon-parts';
+const partes = { head: partesV3.head, legFront: partesV3.legFront, tail: partesV3.tail };
 interface Props { lang: Lang }
 const t = useT(Astro.props.lang);
 ---
 <aside class="dragon-scroll" aria-label={t('scroll.region')} data-value-text={t('scroll.value')}>
   <div class="ds-marks" aria-hidden="true"></div>
   <svg class="ds-body" aria-hidden="true" focusable="false">
+    <defs>
+      {Object.entries(partes).map(([id, lista]) => (
+        <g id={`ds-${id}`}>{lista.map((x) => <path class={x.cut ? 'ds-cut' : undefined} d={x.d} />)}</g>
+      ))}
+    </defs>
     <path class="ds-track" />
-    <path class="ds-tail" />
-    <path class="ds-spines" />
-    <path class="ds-legs" />
-    <path class="ds-belly" />
-    <path class="ds-scales" />
+    <g class="ds-dragon">
+      <use class="ds-tail" href="#ds-tail" />
+      <use class="ds-leg ds-leg1" href="#ds-legFront" />
+      <use class="ds-leg ds-leg2" href="#ds-legFront" />
+      <use class="ds-leg ds-leg3" href="#ds-legFront" />
+      <use class="ds-leg ds-leg4" href="#ds-legFront" />
+      <path class="ds-spines" />
+      <path class="ds-flesh" />
+      <path class="ds-belly" />
+      <g class="ds-headwrap"><use class="ds-head" href="#ds-head" /></g>
+    </g>
   </svg>
   <div
     class="ds-thumb"
@@ -35,42 +50,43 @@ const t = useT(Astro.props.lang);
     aria-valuenow="0"
     aria-describedby="ds-hint"
     title={t('scroll.top')}
-  >
-    <img class="ds-head ds-dark" src="/brand/cabeca-ouro.svg" alt="" draggable="false" />
-    <img class="ds-head ds-light" src="/brand/cabeca-ouro-escuro.svg" alt="" draggable="false" />
-  </div>
+  ></div>
   <span id="ds-hint" class="visually-hidden">{t('scroll.top')}</span>
   <p class="ds-egg-msg" role="status" data-text={t('egg.text')}></p>
 </aside>
 
 <style>
   .dragon-scroll {
-    --ds-w: 52px;
-    --ds-head: 60px;
+    --ds-w: 54px;
     position: fixed;
     right: 0;
     top: 4.6rem;
     bottom: 0.6rem;
     width: var(--ds-w);
     z-index: 30;
+    color: var(--gold);
   }
   @media (min-width: 1100px) {
-    .dragon-scroll { --ds-w: 170px; --ds-head: 156px; }
+    .dragon-scroll { --ds-w: 150px; }
   }
   .ds-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
-  .ds-body path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .ds-track { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 9; opacity: 0.45; }
-  .ds-belly { stroke: var(--gold); stroke-width: var(--ds-bw, 14px); }
-  .ds-scales { stroke: var(--sky); stroke-width: calc(var(--ds-bw, 14px) - 4px); stroke-dasharray: 2 7; opacity: 0.45; }
-  .ds-spines, .ds-tail { fill: var(--gold) !important; stroke: none; }
-  .ds-legs { stroke: var(--gold); stroke-width: 3.5; }
+  .ds-body path, .ds-body use { fill: currentColor; }
+  .ds-body :global(.ds-cut) { fill: var(--sky); }
+  .ds-track { fill: none !important; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 9; opacity: 0.4; }
+  /* Barriga um tom mais escuro, como as escamas de baixo */
+  .ds-belly { fill: var(--sky) !important; opacity: 0.16; }
+  .ds-dragon { filter: drop-shadow(0 0 10px rgba(227, 181, 90, 0.28)); }
+  :global(:root[data-theme='light']) .ds-dragon,
+  :global(:root.no-motion) .ds-dragon { filter: none; }
+  .ds-headwrap { transform-box: fill-box; transform-origin: center; }
 
+  /* A alça invisível fica exatamente sobre a cabeça desenhada. */
   .ds-thumb {
     position: absolute;
     left: 0;
     top: 0;
-    width: var(--ds-head);
-    height: calc(var(--ds-head) * 112 / 150);
+    width: var(--ds-tw, 60px);
+    height: var(--ds-th, 60px);
     transform: translate(var(--ds-x, 0px), var(--ds-y, 0px));
     cursor: grab;
     z-index: 2;
@@ -81,24 +97,13 @@ const t = useT(Astro.props.lang);
   }
   .ds-thumb:active { cursor: grabbing; }
   .ds-thumb:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
-  .ds-head {
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    filter: drop-shadow(0 0 12px rgba(227, 181, 90, 0.35));
-  }
-  .ds-light { display: none; }
-  :global(:root[data-theme='light']) .ds-dark { display: none; }
-  :global(:root[data-theme='light']) .ds-light { display: block; }
-  :global(:root[data-theme='light']) .ds-head { filter: none; }
-  :global(:root.no-motion) .ds-head { filter: none; }
 
-  /* No celular o corpo é fino e só a cabeça recebe toque, para não atrapalhar o dedo na página. */
+  /* No celular só a cabeça recebe toque, para não atrapalhar o dedo na página. */
   @media (max-width: 1099px) {
     .dragon-scroll { pointer-events: none; }
     .ds-body { cursor: default; }
-    .ds-thumb { pointer-events: auto; opacity: 0.92; }
-    .ds-head { filter: none; }
+    .ds-thumb { pointer-events: auto; }
+    .ds-dragon { filter: none; }
   }
   @media print { .dragon-scroll { display: none; } }
 
@@ -161,12 +166,12 @@ const t = useT(Astro.props.lang);
     box-shadow: 0 10px 30px rgba(5, 7, 15, 0.4);
   }
   .ds-egg-msg:empty { display: none; }
-  .dragon-scroll.egg .ds-thumb { animation: ds-spin 1.6s cubic-bezier(0.5, 0, 0.3, 1); }
-  .dragon-scroll.egg .ds-belly, .dragon-scroll.egg .ds-tail, .dragon-scroll.egg .ds-spines { animation: ds-glow 1.6s ease-in-out 2; }
+  .dragon-scroll.egg .ds-headwrap { animation: ds-spin 1.6s cubic-bezier(0.5, 0, 0.3, 1); }
+  .dragon-scroll.egg .ds-dragon { animation: ds-glow 1.6s ease-in-out 2; }
   @keyframes ds-spin {
-    0% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(0) scale(1); }
-    50% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(200deg) scale(1.25); }
-    100% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(360deg) scale(1); }
+    0% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(200deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
   }
   @keyframes ds-glow { 50% { filter: drop-shadow(0 0 10px var(--gold)) brightness(1.35); } }
 </style>
@@ -178,14 +183,22 @@ const t = useT(Astro.props.lang);
   const box = document.querySelector<HTMLElement>('.dragon-scroll')!;
   const svg = box.querySelector<SVGSVGElement>('.ds-body')!;
   const thumb = box.querySelector<HTMLElement>('.ds-thumb')!;
-  const $ = (c: string) => svg.querySelector<SVGPathElement>(c)!;
-  const track = $('.ds-track'), belly = $('.ds-belly'), scales = $('.ds-scales');
-  const spines = $('.ds-spines'), legs = $('.ds-legs'), tail = $('.ds-tail');
+  const $ = <T extends SVGElement>(c: string) => svg.querySelector<T>(c)!;
+  const track = $<SVGPathElement>('.ds-track'), flesh = $<SVGPathElement>('.ds-flesh'), belly = $<SVGPathElement>('.ds-belly');
+  const spines = $<SVGPathElement>('.ds-spines'), tail = $<SVGUseElement>('.ds-tail'), head = $<SVGUseElement>('.ds-head');
+  const legs = [...svg.querySelectorAll<SVGUseElement>('.ds-leg')];
   const valueText = box.dataset.valueText || '{n}%';
 
   root.classList.add('has-dragon-scroll');
 
-  let W = 0, H = 0, headW = 0, headH = 0, top = 0, bottom = 0, amp = 0, period = 0, bw = 14;
+  // Pontos das peças da logo (coordenadas do símbolo v3):
+  // NECK = onde o pescoço encontra o corpo; FRONT/BACK = ombro das patas; TAIL = onde a cauda sai do corpo.
+  const NECK = { x: 121, y: 93 };
+  const FRONT = { x: 160, y: 124 };
+  const TAIL = { x: 44, y: 158 };
+
+  let W = 0, H = 0, top = 0, bottom = 0, amp = 0, period = 0, s = 1, wMax = 18, wMin = 3, minBody = 0, headDrop = 0;
+  let wide = false;
   let pending = false;
   let dragging = false;
   let pressed = false;
@@ -195,31 +208,40 @@ const t = useT(Astro.props.lang);
   const marksBox = box.querySelector<HTMLElement>('.ds-marks')!;
   const reduce = () => !motionAllowed();
 
-  // O caminho do corpo: uma onda em S, do topo até a base do trilho.
-  const xAt = (y: number) => W / 2 + amp * Math.sin(((y - top) / period) * Math.PI * 2);
-  const slopeAt = (y: number) => (amp * Math.PI * 2 / period) * Math.cos(((y - top) / period) * Math.PI * 2);
+  // Movimento: a onda do corpo anda junto com a cabeça (como uma serpente nadando), então o corpo
+  // ondula enquanto a página rola. A cabeça segue a rolagem com uma leve suavidade, e a onda fica
+  // mais forte quanto mais rápido se rola; parado, ele volta a ficar calmo.
+  // `phase` = posição da cabeça; `swing` = quanto a onda abre agora (1 = calmo).
+  let phase = 0, swing = 1;
+  const wave = (y: number) => ((y - phase) / period) * Math.PI * 2 + 0.6;
+  const xAt = (y: number) => W / 2 + amp * swing * Math.sin(wave(y));
+  const slopeAt = (y: number) => (amp * swing * Math.PI * 2 / period) * Math.cos(wave(y));
+  const angleAt = (y: number) => Math.atan2(1, slopeAt(y)) * 180 / Math.PI; // direção da linha, descendo
 
   function measure() {
     const r = box.getBoundingClientRect();
     W = r.width;
     H = r.height;
-    headW = thumb.offsetWidth;
-    headH = thumb.offsetHeight;
-    const wide = W > 100;
-    amp = wide ? 32 : 6;
-    bw = wide ? 19 : 5;
-    period = wide ? 340 : 260;
-    top = headH * 0.55; // o corpo começa logo abaixo de onde a cabeça fica no topo
-    bottom = H - 8;
+    wide = W > 100;
+    amp = wide ? 18 : 4;
+    period = wide ? 300 : 220;
+    s = wide ? 0.8 : 0.4; // escala das peças da logo
+    wMax = wide ? 17 : 6.5;
+    wMin = wide ? 2.5 : 1.2;
+    top = wide ? 34 : 14; // espaço para a cauda em chama acima do corpo
+    headDrop = 70 * s; // quanto a cabeça ocupa abaixo do pescoço
+    minBody = wide ? 150 : 70; // no topo da página já aparece um pedaço do corpo
+    bottom = H - headDrop - 4;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.style.setProperty('--ds-bw', `${bw}px`);
-    track.setAttribute('d', line(top, bottom));
     placeMarks();
   }
 
-  // Marcas das seções: onde a cabeça fica quando aquela seção chega ao topo da tela.
+  // Altura do pescoço para um progresso p (0 = topo, 1 = fim).
+  const neckYFor = (p: number) => top + minBody + p * Math.max(0, bottom - top - minBody);
+
+  // Marcas das seções: onde o pescoço fica quando aquela seção chega ao topo da tela.
   function placeMarks() {
-    const secs = [...document.querySelectorAll<HTMLElement>('main section[id]')].filter((s) => s.querySelector(':scope h2'));
+    const secs = [...document.querySelectorAll<HTMLElement>('main section[id]')].filter((sec) => sec.querySelector(':scope h2'));
     const max = root.scrollHeight - window.innerHeight;
     if (marks.length !== secs.length) {
       marksBox.textContent = '';
@@ -236,19 +258,18 @@ const t = useT(Astro.props.lang);
       });
     }
     const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    let last = -Infinity;
     for (const m of marks) {
       const y = m.sec.getBoundingClientRect().top + window.scrollY - pad;
       m.p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-      const my = headYFor(m.p) + headH * 0.5;
-      m.el.style.setProperty('--mx', `${xAt(my).toFixed(1)}px`);
+      const my = neckYFor(m.p);
+      // A marca fica ao lado do trilho, para não ficar escondida embaixo do corpo.
+      const mx = W / 2 - amp - (wide ? wMax + 10 : wMax + 2);
+      m.el.style.setProperty('--mx', `${mx.toFixed(1)}px`);
       m.el.style.setProperty('--my', `${my.toFixed(1)}px`);
       // Marcas muito juntas (seções curtas no fim da página) não aparecem, para não embolar.
-      m.el.hidden = false;
-    }
-    let last = -Infinity;
-    for (const m of marks) {
-      const my = headYFor(m.p);
-      if (my - last < 18) m.el.hidden = true; else last = my;
+      m.el.hidden = my - last < 18;
+      if (!m.el.hidden) last = my;
     }
   }
 
@@ -263,76 +284,120 @@ const t = useT(Astro.props.lang);
     return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
   }
 
-  // Posição da cabeça na tela para um progresso p (0 = topo, 1 = fim).
-  const headYFor = (p: number) => p * (H - headH);
+  // Coloca uma peça da logo num ponto do corpo, girada conforme a curva.
+  // `rot` é o ângulo da peça; `flip` espelha (para patas do outro lado).
+  function place(el: SVGGraphicsElement, x: number, y: number, rot: number, anchor: { x: number; y: number }, flip = false) {
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${flip ? -s : s} ${s}) translate(${-anchor.x} ${-anchor.y})`);
+  }
 
-  function draw() {
+  // Corpo como na logo: uma fita que engrossa da cauda até o pescoço.
+  function ribbon(y0: number, y1: number) {
+    const L: string[] = [], R: string[] = [], spikes: string[] = [], bellyL: string[] = [], bellyR: string[] = [];
+    const span = Math.max(1, y1 - y0);
+    const step = wide ? 3 : 4;
+    const spikeEvery = wide ? 17 : 12;
+    let nextSpike = y0 + spikeEvery * 0.6;
+    for (let y = y0; ; y += step) {
+      if (y > y1) y = y1;
+      const t = (y - y0) / span; // 0 cauda, 1 pescoço
+      const w = (wMin + (wMax - wMin) * Math.pow(t, 0.7)) / 2;
+      const x = xAt(y), sl = slopeAt(y), n = Math.hypot(1, sl);
+      const nx = -1 / n, ny = sl / n; // normal para a esquerda (dorso)
+      L.push(`${(x + nx * w).toFixed(1)} ${(y + ny * w).toFixed(1)}`);
+      R.push(`${(x - nx * w).toFixed(1)} ${(y - ny * w).toFixed(1)}`);
+      bellyL.push(`${(x - nx * w * 0.15).toFixed(1)} ${(y - ny * w * 0.15).toFixed(1)}`);
+      bellyR.push(`${(x - nx * w * 0.75).toFixed(1)} ${(y - ny * w * 0.75).toFixed(1)}`);
+      if (y >= nextSpike && y < y1 - 8 && w > 1.6) {
+        // Espinho triangular no dorso, inclinado para a cauda, como na logo.
+        const tx = sl / n, ty = 1 / n;
+        const base = Math.max(2, w * 0.9), hgt = Math.max(2.5, w * 1.15);
+        const bx = x + nx * w * 0.8, by = y + ny * w * 0.8;
+        spikes.push(`M${(bx + tx * base).toFixed(1)} ${(by + ty * base).toFixed(1)}L${(bx + nx * hgt - tx * hgt * 0.6).toFixed(1)} ${(by + ny * hgt - ty * hgt * 0.6).toFixed(1)}L${(bx - tx * base).toFixed(1)} ${(by - ty * base).toFixed(1)}Z`);
+        nextSpike += spikeEvery;
+      }
+      if (y === y1) break;
+    }
+    return {
+      body: `M${L.join('L')}L${R.reverse().join('L')}Z`,
+      belly: wide ? `M${bellyL.join('L')}L${bellyR.reverse().join('L')}Z` : '',
+      spikes: spikes.join(''),
+    };
+  }
+
+  let shown = -1; // progresso que está desenhado (segue o real com suavidade)
+  let lastT = 0;
+  function draw(now = performance.now()) {
     pending = false;
     const p = progress();
-    const hy = headYFor(p); // topo da cabeça
-    const neckY = hy + headH * 0.82; // onde o pescoço encontra o corpo
-    // A cabeça fica centrada no trilho; o pescoço (meio-baixo da imagem) cai sobre o corpo.
-    // No celular a cabeça é mais larga que o trilho: fica encostada na borda direita.
-    const hx = headW >= W ? W - headW - 4 : Math.min(Math.max(xAt(neckY) - headW * 0.55, 0), W - headW);
-    thumb.style.setProperty('--ds-x', `${hx}px`);
-    thumb.style.setProperty('--ds-y', `${hy}px`);
-    for (const m of marks) m.el.classList.toggle('passed', m.p <= p + 0.001);
+    const calm = !motionAllowed();
+    const dt = Math.min(64, now - (lastT || now));
+    lastT = now;
+    const prev = shown < 0 ? p : shown;
+    // Ao arrastar a cabeça ela fica presa ao dedo; no resto, desliza até o ponto certo.
+    shown = calm || dragging || shown < 0 ? p : prev + (p - prev) * (1 - Math.pow(0.001, dt / 1000 * 1.6));
+    if (Math.abs(p - shown) < 0.0004) shown = p;
+    const speed = Math.abs(shown - prev) * (bottom - top) / Math.max(dt, 1); // px por ms
+    const target = calm ? 1 : 1 + Math.min(0.9, speed * 0.35);
+    swing += (target - swing) * (calm ? 1 : 0.12);
+    const neckY = neckYFor(shown);
+    phase = calm ? top + minBody : neckY;
+    const stillMoving = !calm && (shown !== p || Math.abs(swing - 1) > 0.01);
+    const neckX = xAt(neckY);
+    for (const m of marks) m.el.classList.toggle('passed', m.p <= shown + 0.001);
+    track.setAttribute('d', line(neckY, H - 6));
     const pct = Math.round(p * 100);
     thumb.setAttribute('aria-valuenow', String(pct));
     thumb.setAttribute('aria-valuetext', valueText.replace('{n}', String(pct)));
 
-    // Com animação: o corpo dourado vai do topo até o pescoço. Sem animação: corpo inteiro, parado.
-    const full = !motionAllowed();
+        // O corpo sempre termina na cabeça, com ou sem animação (antes, sem animação, o corpo
+    // aparecia inteiro e a cabeça ficava no meio dele, o que parecia um dragão partido).
     const y0 = top;
-    const y1 = full ? bottom : Math.max(top, neckY);
-    const body = y1 - y0 > 2 ? line(y0, y1) : '';
-    belly.setAttribute('d', body);
-    scales.setAttribute('d', body);
+    const y1 = neckY;
+    const rb = ribbon(y0, Math.max(y0 + 10, y1));
+    flesh.setAttribute('d', rb.body);
+    belly.setAttribute('d', rb.belly);
+    spines.setAttribute('d', rb.spikes);
 
-    // Espinhos no dorso, de um lado só, apontando para fora da curva.
-    let sp = '';
-    const step = W > 100 ? 24 : 18;
-    const size = W > 100 ? 12 : 4;
-    for (let y = y0 + 10; y < y1 - 10; y += step) {
-      const x = xAt(y);
-      const s = slopeAt(y);
-      const len = Math.hypot(1, s);
-      const nx = -1 / len, ny = s / len; // normal à esquerda
-      const tx = s / len, ty = 1 / len; // tangente
-      const off = bw / 2;
-      const bx = x + nx * off, by = y + ny * off;
-      sp += `M${(bx - tx * 5).toFixed(1)} ${(by - ty * 5).toFixed(1)}L${(bx + nx * size + tx * 3).toFixed(1)} ${(by + ny * size + ty * 3).toFixed(1)}L${(bx + tx * 5).toFixed(1)} ${(by + ty * 5).toFixed(1)}Z`;
+    // Cabeça da logo, olhando para baixo (a direção em que o dragão anda), chifres para dentro da página.
+    // A juba fica para cima, acompanhando o corpo.
+    const tilt = (angleAt(neckY) - 90) * 0.5;
+    place(head, neckX, neckY, -45 + tilt, NECK, true);
+
+    // Patas: duas da frente perto do pescoço e duas de trás no meio do corpo (só no computador).
+    const len = y1 - y0;
+    const spots = [
+      { el: legs[0], y: y1 - len * 0.62, a: FRONT, side: 1 },
+      { el: legs[1], y: y1 - len * 0.62 + 10, a: FRONT, side: -1 },
+      { el: legs[2], y: y1 - Math.min(115, len * 0.38), a: FRONT, side: 1 },
+      { el: legs[3], y: y1 - Math.min(115, len * 0.38) + 10, a: FRONT, side: -1 },
+    ];
+    for (const sp of spots) {
+      const show = wide && len > (sp.el === legs[2] || sp.el === legs[3] ? 170 : 330) && sp.y > y0 + 40;
+      sp.el.style.display = show ? '' : 'none';
+      if (!show) continue;
+      const ang = angleAt(sp.y);
+      // A pata da logo sai do corpo para a direita; aqui ela aponta para fora, de cada lado.
+      place(sp.el, xAt(sp.y), sp.y, ang - 90 + (sp.side > 0 ? 20 : -20), sp.a, sp.side < 0);
     }
-    spines.setAttribute('d', sp);
 
-    // Quatro patas com três garras cada, em pontos fixos do corpo, quando o corpo já passou por ali.
-    let lg = '';
-    if (W > 100) {
-      [0.22, 0.42, 0.62, 0.82].forEach((f, i) => {
-        const y = top + f * (bottom - top);
-        if (y > y1 - 12) return;
-        const x = xAt(y);
-        const side = i % 2 === 0 ? 1 : -1;
-        const kx = x + side * (bw / 2 + 16), ky = y + 12; // joelho
-        const fx = kx + side * 10, fy = ky + 15; // pé
-        lg += `M${x.toFixed(1)} ${y.toFixed(1)}Q${(x + side * 18).toFixed(1)} ${(y - 2).toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}L${fx.toFixed(1)} ${fy.toFixed(1)}`;
-        lg += `M${fx.toFixed(1)} ${fy.toFixed(1)}l${(side * 7).toFixed(1)} 3M${fx.toFixed(1)} ${fy.toFixed(1)}l${(side * 5).toFixed(1)} 7M${fx.toFixed(1)} ${fy.toFixed(1)}l0 8`;
-      });
-    }
-    legs.setAttribute('d', lg);
+    // Cauda em chama da logo, saindo do fim do corpo para cima.
+    const ta = angleAt(y0);
+    place(tail, xAt(y0), y0 + 2, ta - 90 + 154, TAIL);
 
-    // Cauda em chama na ponta do corpo (no topo do trilho), visível quando o corpo existe.
-    if (y1 - y0 > 30) {
-      const x = xAt(y0), y = y0;
-      const k = W > 100 ? 1.25 : 0.45;
-      tail.setAttribute('d', `M${x - 6 * k} ${y + 4 * k}C${x - 22 * k} ${y - 8 * k} ${x - 10 * k} ${y - 22 * k} ${x - 14 * k} ${y - 34 * k}C${x - 2 * k} ${y - 24 * k} ${x + 2 * k} ${y - 30 * k} ${x + 4 * k} ${y - 42 * k}C${x + 10 * k} ${y - 26 * k} ${x + 22 * k} ${y - 20 * k} ${x + 16 * k} ${y - 4 * k}C${x + 12 * k} ${y + 2 * k} ${x + 6 * k} ${y + 6 * k} ${x - 6 * k} ${y + 4 * k}Z`);
-    } else tail.setAttribute('d', '');
+    // A alça (invisível) cobre a cabeça desenhada.
+    const hb = head.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    thumb.style.setProperty('--ds-x', `${(hb.left - br.left).toFixed(1)}px`);
+    thumb.style.setProperty('--ds-y', `${(hb.top - br.top).toFixed(1)}px`);
+    thumb.style.setProperty('--ds-tw', `${hb.width.toFixed(1)}px`);
+    thumb.style.setProperty('--ds-th', `${hb.height.toFixed(1)}px`);
+    if (stillMoving) request();
   }
 
   function request() {
     if (!pending) {
       pending = true;
-      requestAnimationFrame(draw);
+      requestAnimationFrame((t) => draw(t));
     }
   }
 
@@ -340,7 +405,7 @@ const t = useT(Astro.props.lang);
     const max = root.scrollHeight - window.innerHeight;
     window.scrollTo({ top: Math.min(1, Math.max(0, p)) * max, behavior: smooth && motionAllowed() ? 'smooth' : 'auto' });
   }
-  const progressFromHeadTop = (y: number) => (H - headH > 0 ? y / (H - headH) : 0);
+  const progressFromNeck = (y: number) => { const span = bottom - top - minBody; return span > 0 ? (y - top - minBody) / span : 0; };
 
   // Arrastar a cabeça. Um clique sem arrastar (menos de 4 px) volta ao topo.
   thumb.addEventListener('pointerdown', (e) => {
@@ -348,8 +413,7 @@ const t = useT(Astro.props.lang);
     dragging = false;
     startY = e.clientY;
     thumb.setPointerCapture(e.pointerId);
-    const r = thumb.getBoundingClientRect();
-    dragOffset = e.clientY - r.top;
+    dragOffset = e.clientY - box.getBoundingClientRect().top - neckYFor(progress());
     e.preventDefault();
   });
   thumb.addEventListener('pointermove', (e) => {
@@ -357,7 +421,7 @@ const t = useT(Astro.props.lang);
     if (!dragging && Math.abs(e.clientY - startY) < 4) return;
     dragging = true;
     const y = e.clientY - box.getBoundingClientRect().top - dragOffset;
-    scrollToProgress(progressFromHeadTop(y));
+    scrollToProgress(progressFromNeck(y));
   });
   thumb.addEventListener('pointerup', () => {
     if (pressed && !dragging) clickHead();
@@ -380,8 +444,8 @@ const t = useT(Astro.props.lang);
 
   // Clicar no trilho leva até aquele ponto (só no computador)
   svg.addEventListener('click', (e) => {
-    const y = e.clientY - box.getBoundingClientRect().top - headH / 2;
-    scrollToProgress(progressFromHeadTop(y), true);
+    const y = e.clientY - box.getBoundingClientRect().top;
+    scrollToProgress(progressFromNeck(y), true);
   });
 
   // Teclado, quando a cabeça tem foco
