@@ -1,0 +1,85 @@
+---
+// "Continuar de onde parou": lembra a última seção lida (só neste navegador)
+// e oferece voltar para ela na próxima visita. Não abre sozinho nem rouba o foco.
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<aside class="resume" aria-label={t('resume.go')} hidden data-text={t('resume.text')}>
+  <p role="status"></p>
+  <div class="actions">
+    <button type="button" class="go btn btn-gold">{t('resume.go')}</button>
+    <button type="button" class="no btn btn-line">{t('resume.no')}</button>
+  </div>
+</aside>
+
+<style>
+  .resume {
+    position: fixed;
+    left: 50%;
+    bottom: 1.1rem;
+    transform: translateX(-50%);
+    z-index: 38;
+    width: min(30rem, calc(100% - 9rem));
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    background: var(--sky-deep);
+    color: var(--text);
+    box-shadow: 0 12px 36px rgba(5, 7, 15, 0.45);
+    display: grid;
+    gap: 0.7rem;
+  }
+  .resume[hidden] { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .actions .btn { padding: 0.6rem 1rem; min-height: 44px; font-size: var(--step--1); }
+  @media (max-width: 560px) { .resume { width: calc(100% - 5rem); left: auto; right: 0.75rem; transform: none; } }
+  @media print { .resume { display: none !important; } }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.resume')!;
+  const KEY = 'ryujin-resume';
+  const MAX_DIAS = 30;
+  const secoes = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+  type Saved = Record<string, { id: string; ts: number }>;
+  const read = (): Saved => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+
+  if (secoes.length > 1) {
+    const path = location.pathname;
+    const saved = read()[path];
+    const fresh = saved && Date.now() - saved.ts < MAX_DIAS * 864e5;
+    const alvo = fresh ? document.getElementById(saved.id) : null;
+    if (alvo && alvo !== secoes[0] && !location.hash && scrollY < 80) {
+      const nome = alvo.querySelector('h2')?.textContent?.trim() ?? saved.id;
+      box.hidden = false;
+      // Texto entra depois de aparecer, para o leitor de tela anunciar.
+      setTimeout(() => (box.querySelector('p')!.textContent = box.dataset.text!.replace('{s}', nome)), 400);
+      const hide = () => { box.hidden = true; removeEventListener('scroll', onScroll); };
+      const onScroll = () => { if (scrollY > 400) hide(); };
+      addEventListener('scroll', onScroll, { passive: true });
+      box.querySelector('.go')!.addEventListener('click', () => {
+        hide();
+        const reduce = document.documentElement.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        alvo.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        const h = alvo.querySelector<HTMLElement>('h2');
+        if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      });
+      box.querySelector('.no')!.addEventListener('click', hide);
+    }
+
+    // Guarda a seção atual enquanto a pessoa lê.
+    let timer = 0;
+    addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const linha = innerHeight * 0.4;
+        let atual = secoes[0];
+        for (const s of secoes) if (s.getBoundingClientRect().top <= linha) atual = s;
+        const all = read();
+        all[path] = { id: atual.id, ts: Date.now() };
+        try { localStorage.setItem(KEY, JSON.stringify(all)); } catch {}
+      }, 400);
+    }, { passive: true });
+  }
+</script>

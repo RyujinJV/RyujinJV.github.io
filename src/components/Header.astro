@@ -1,0 +1,264 @@
+---
+import { useT, homeHref, languages, htmlLang, LANGS, routes, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; paths?: Record<Lang, string> }
+const { lang, paths = routes.home } = Astro.props;
+const t = useT(lang);
+const home = homeHref(lang);
+const links = [
+  ['sobre', t('nav.sobre')],
+  ['projetos', t('nav.projetos')],
+  ['conhecimentos', t('nav.conhecimentos')],
+  ['formacao', t('nav.formacao')],
+  ['contato', t('nav.contato')],
+];
+---
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href={home} aria-label="ryujin.dev, início">
+      <span class="word">RYUJIN</span><span class="tld">.dev</span>
+    </a>
+
+    <nav id="site-nav" aria-label={t('nav.label')} data-open="false">
+      <ul>
+        {links.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <div class="lang-menu">
+        <button class="lang" type="button" aria-expanded="false" aria-controls="lang-list">
+          <span aria-hidden="true">{lang.toUpperCase()}</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+          <span class="visually-hidden">{t('lang.switch')}. {t('lang.current')}</span>
+        </button>
+        <ul id="lang-list" class="lang-list" hidden>
+          {LANGS.map((l) => (
+            <li>
+              <a href={paths[l]} hreflang={htmlLang[l]} lang={htmlLang[l]} aria-current={l === lang ? 'true' : undefined}>
+                <span class="code" aria-hidden="true">{l.toUpperCase()}</span> {languages[l]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button class="icon-btn cmd-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title={`${t('cmd.open')} (Ctrl+K)`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+        <span class="visually-hidden">{t('cmd.open')}</span>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-dark={t('theme.toDark')} data-light={t('theme.toLight')}>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+        <span class="visually-hidden label"></span>
+      </button>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+        <span class="visually-hidden">{t('nav.menu')}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--sky) 78%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--horizon) 60%, transparent);
+  }
+  .bar {
+    width: min(100% - 2.5rem - 2 * var(--rail), 68rem);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 4rem;
+  }
+  .brand { text-decoration: none; display: inline-flex; align-items: baseline; }
+  .word {
+    font: 600 1.2rem/1 var(--font-display);
+    letter-spacing: 0.06em;
+    color: var(--gold);
+  }
+  .tld { font: 500 0.85rem/1 var(--font-mono); color: var(--muted); margin-left: 0.1rem; }
+
+  nav { margin-left: auto; }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.4rem; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: var(--step--1);
+    font-weight: 500;
+    padding-block: 0.4rem;
+  }
+  nav a:hover { color: var(--text); }
+
+  .tools { display: flex; align-items: center; gap: 0.4rem; }
+  .lang-menu { position: relative; }
+  .lang {
+    font: 600 0.8rem/1 var(--font-mono);
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--horizon);
+    border-radius: 999px;
+    padding: 0 0.55rem 0 0.75rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    cursor: pointer;
+  }
+  .lang:hover, .lang[aria-expanded='true'] { border-color: var(--gold); color: var(--gold); }
+  .chev { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
+  .lang-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    min-width: 11rem;
+    background: var(--sky-deep);
+    border: 1px solid var(--horizon);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(5, 7, 15, 0.35);
+    z-index: 45;
+  }
+  .lang-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0 0.7rem;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .lang-list a:hover { background: color-mix(in srgb, var(--horizon) 60%, transparent); }
+  .lang-list a[aria-current='true'] { color: var(--gold); font-weight: 600; }
+  .lang-list .code { font: 600 0.75rem/1 var(--font-mono); width: 1.6rem; }
+  nav a[aria-current='true'] { color: var(--gold); }
+  nav a[aria-current='true']::after { content: ''; display: block; height: 2px; margin-top: 0.25rem; background: var(--gold); border-radius: 2px; }
+  .icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--horizon); }
+  .icon-btn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .i-sun { display: none; }
+  :global(:root[data-theme='dark']) .i-moon { display: none; }
+  :global(:root[data-theme='dark']) .i-sun { display: block; }
+  .menu-btn { display: none; }
+
+  @media (pointer: coarse) { .icon-btn, .lang { min-width: 44px; height: 44px; } }
+  @media (max-width: 860px) {
+    .menu-btn { display: grid; }
+    .tools { margin-left: auto; }
+    nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--sky);
+      border-bottom: 1px solid var(--horizon);
+      display: none;
+    }
+    nav[data-open='true'] { display: block; }
+    nav ul { flex-direction: column; gap: 0; padding: 0.5rem 1.25rem 1rem; }
+    nav a { display: block; padding: 0.8rem 0; font-size: var(--step-0); color: var(--text); }
+  }
+</style>
+
+<script>
+  import { readPrefs, savePrefs } from '../scripts/prefs';
+
+  const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+  const label = toggle.querySelector('.label')!;
+  function syncLabel() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const text = dark ? toggle.dataset.light! : toggle.dataset.dark!;
+    label.textContent = text;
+    toggle.title = text;
+  }
+  toggle.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    savePrefs({ ...readPrefs(), theme: dark ? 'light' : 'dark' });
+    syncLabel();
+  });
+  syncLabel();
+  window.addEventListener('prefs-change', syncLabel);
+
+  const menu = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const nav = document.getElementById('site-nav')!;
+  function setMenu(open: boolean) {
+    nav.dataset.open = String(open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => setMenu(nav.dataset.open !== 'true'));
+  nav.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.dataset.open === 'true') {
+      setMenu(false);
+      menu.focus();
+    }
+    if (e.key === 'Escape' && !langList.hidden) {
+      setLang(false);
+      langBtn.focus();
+    }
+  });
+
+  // Menu de idiomas (botão que abre uma lista de links).
+  const langBtn = document.querySelector<HTMLButtonElement>('.lang')!;
+  const langList = document.getElementById('lang-list')!;
+  function setLang(open: boolean) {
+    langList.hidden = !open;
+    langBtn.setAttribute('aria-expanded', String(open));
+  }
+  langBtn.addEventListener('click', () => {
+    setLang(langList.hidden);
+    if (!langList.hidden) langList.querySelector<HTMLElement>('a[aria-current]')?.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (!langList.hidden && !(e.target as HTMLElement).closest('.lang-menu')) setLang(false);
+  });
+  langList.addEventListener('focusout', (e) => {
+    if (!langList.contains(e.relatedTarget as Node) && e.relatedTarget !== langBtn) setLang(false);
+  });
+
+  // Ctrl+K: botão do menu de comandos.
+  document.querySelector('.cmd-open')?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('open-cmd')));
+
+  // "Onde estou": destaca no menu a seção que está na tela.
+  const navLinks = [...nav.querySelectorAll<HTMLAnchorElement>('a[href*="#"]')];
+  const onHome = navLinks.length > 0 && new URL(navLinks[0].href).pathname === location.pathname;
+  if (onHome && 'IntersectionObserver' in window) {
+    const visible = new Map<string, number>();
+    const mark = () => {
+      let best = '';
+      let bestRatio = 0;
+      for (const [id, r] of visible) if (r > bestRatio) { best = id; bestRatio = r; }
+      for (const a of navLinks) {
+        if (best && a.hash === `#${best}`) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) visible.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0);
+      mark();
+    }, { rootMargin: '-35% 0px -45% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+    for (const a of navLinks) {
+      const sec = document.getElementById(a.hash.slice(1));
+      if (sec) io.observe(sec);
+    }
+  }
+</script>

@@ -1,0 +1,52 @@
+---
+// Guia de leitura: escurece a tela acima e abaixo de uma faixa que segue o mouse ou o dedo.
+---
+<div class="rg" aria-hidden="true">
+  <div class="rg-top"></div>
+  <div class="rg-bottom"></div>
+</div>
+
+<style>
+  .rg { display: none; }
+  :global(:root.reading-guide) .rg { display: block; }
+  .rg-top, .rg-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    pointer-events: none;
+    background: rgba(5, 7, 15, 0.62);
+  }
+  .rg-top { top: 0; height: var(--rg-top, 40vh); }
+  .rg-bottom { bottom: 0; top: calc(var(--rg-top, 40vh) + var(--rg-band, 5.5rem)); }
+  :global(:root[data-theme='light']) .rg-top,
+  :global(:root[data-theme='light']) .rg-bottom { background: rgba(25, 32, 61, 0.45); }
+</style>
+
+<script>
+  const root = document.documentElement;
+  let y = window.innerHeight * 0.45;
+  let frame = 0;
+
+  function place() {
+    frame = 0;
+    const band = parseFloat(getComputedStyle(root).fontSize) * 5.5;
+    root.style.setProperty('--rg-band', `${band}px`);
+    root.style.setProperty('--rg-top', `${Math.max(0, y - band / 2)}px`);
+  }
+  function move(clientY: number) {
+    if (!root.classList.contains('reading-guide')) return;
+    y = clientY;
+    if (!frame) frame = requestAnimationFrame(place);
+  }
+
+  window.addEventListener('pointermove', (e) => move(e.clientY), { passive: true });
+  window.addEventListener('touchmove', (e) => move(e.touches[0].clientY), { passive: true });
+  // Teclado: a faixa acompanha o item com foco.
+  document.addEventListener('focusin', (e) => {
+    const r = (e.target as HTMLElement).getBoundingClientRect?.();
+    if (r) move(r.top + r.height / 2);
+  });
+  window.addEventListener('prefs-change', place);
+  place();
+</script>

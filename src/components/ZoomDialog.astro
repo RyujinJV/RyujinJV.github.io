@@ -1,0 +1,42 @@
+---
+// Imagem ampliada: qualquer botão com a classe "zoomable" abre a imagem grande aqui.
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<dialog id="zoom" class="zoom" aria-label={t('zoom.open')}>
+  <button type="button" class="close" aria-label={t('zoom.close')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  </button>
+  <img alt="" />
+</dialog>
+
+<style>
+  .zoom { padding: 0; border: 0; background: transparent; max-width: min(92vw, 900px); max-height: 92vh; overflow: visible; }
+  .zoom::backdrop { background: rgba(5, 7, 15, 0.85); }
+  .zoom img { display: block; max-width: 100%; max-height: 88vh; width: auto; height: auto; border-radius: 14px; border: 2px solid var(--gold); cursor: zoom-out; }
+  .close {
+    position: absolute; top: -1rem; right: -1rem;
+    width: 48px; height: 48px; display: grid; place-items: center;
+    background: var(--sky-deep); color: var(--text);
+    border: 1.5px solid var(--gold); border-radius: 50%; cursor: pointer;
+  }
+  .close svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  @media (max-width: 560px) { .close { top: 0.5rem; right: 0.5rem; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('zoom') as HTMLDialogElement;
+  const img = dlg.querySelector('img')!;
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('.zoomable');
+    if (!btn) return;
+    img.src = btn.dataset.full ?? '';
+    img.alt = btn.dataset.alt ?? '';
+    dlg.setAttribute('aria-label', btn.dataset.alt ?? '');
+    dlg.showModal();
+  });
+  dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
+  img.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>

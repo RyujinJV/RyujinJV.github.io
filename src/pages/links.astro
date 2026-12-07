@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import LinksPage from '../components/LinksPage.astro';
+import { routes } from '../i18n/ui';
+---
+<Base lang="pt" title={"Links · ryujin.dev"} description={"GitHub, LinkedIn, e-mail e QR code do portfólio de João Victor Pires."} paths={routes.links} og="links" crumb={"Links"}>
+  <LinksPage lang="pt" />
+</Base>

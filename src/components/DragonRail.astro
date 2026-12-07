@@ -1,0 +1,439 @@
+---
+// Dragão de rolagem: um dragão oriental (a cabeça é a mesma da logo) que funciona
+// como a barra de rolagem do site, no lado direito.
+// - A cabeça é a alça: dá para arrastar com mouse ou dedo, ou usar as setas do teclado quando ela tem foco.
+// - O corpo dourado vai se formando atrás da cabeça; o trilho pontilhado mostra o caminho que falta.
+// - A rolagem normal (roda do mouse, teclado, leitor de tela) continua funcionando igual.
+// - Com animações desligadas, o corpo aparece inteiro e parado; só a cabeça acompanha a posição.
+// - Clicar na cabeça sem arrastar (ou Enter com foco nela) volta ao topo.
+// - Marcas no trilho mostram onde começa cada seção; clicar numa marca vai até ela (só com mouse:
+//   no teclado e no leitor de tela, o menu do topo faz o mesmo).
+// - Segredo: código Konami (↑↑↓↓←→←→BA), digitar "ryujin" ou tocar 5 vezes na cabeça no topo da página.
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<aside class="dragon-scroll" aria-label={t('scroll.region')} data-value-text={t('scroll.value')}>
+  <div class="ds-marks" aria-hidden="true"></div>
+  <svg class="ds-body" aria-hidden="true" focusable="false">
+    <path class="ds-track" />
+    <path class="ds-tail" />
+    <path class="ds-spines" />
+    <path class="ds-legs" />
+    <path class="ds-belly" />
+    <path class="ds-scales" />
+  </svg>
+  <div
+    class="ds-thumb"
+    role="scrollbar"
+    tabindex="0"
+    aria-label={t('scroll.label')}
+    aria-controls="conteudo"
+    aria-orientation="vertical"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+    aria-describedby="ds-hint"
+    title={t('scroll.top')}
+  >
+    <img class="ds-head ds-dark" src="/brand/cabeca-ouro.svg" alt="" draggable="false" />
+    <img class="ds-head ds-light" src="/brand/cabeca-ouro-escuro.svg" alt="" draggable="false" />
+  </div>
+  <span id="ds-hint" class="visually-hidden">{t('scroll.top')}</span>
+  <p class="ds-egg-msg" role="status" data-text={t('egg.text')}></p>
+</aside>
+
+<style>
+  .dragon-scroll {
+    --ds-w: 52px;
+    --ds-head: 60px;
+    position: fixed;
+    right: 0;
+    top: 4.6rem;
+    bottom: 0.6rem;
+    width: var(--ds-w);
+    z-index: 30;
+  }
+  @media (min-width: 1100px) {
+    .dragon-scroll { --ds-w: 170px; --ds-head: 156px; }
+  }
+  .ds-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
+  .ds-body path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ds-track { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 9; opacity: 0.45; }
+  .ds-belly { stroke: var(--gold); stroke-width: var(--ds-bw, 14px); }
+  .ds-scales { stroke: var(--sky); stroke-width: calc(var(--ds-bw, 14px) - 4px); stroke-dasharray: 2 7; opacity: 0.45; }
+  .ds-spines, .ds-tail { fill: var(--gold) !important; stroke: none; }
+  .ds-legs { stroke: var(--gold); stroke-width: 3.5; }
+
+  .ds-thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--ds-head);
+    height: calc(var(--ds-head) * 112 / 150);
+    transform: translate(var(--ds-x, 0px), var(--ds-y, 0px));
+    cursor: grab;
+    z-index: 2;
+    touch-action: none;
+    border-radius: 18px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ds-thumb:active { cursor: grabbing; }
+  .ds-thumb:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .ds-head {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 0 12px rgba(227, 181, 90, 0.35));
+  }
+  .ds-light { display: none; }
+  :global(:root[data-theme='light']) .ds-dark { display: none; }
+  :global(:root[data-theme='light']) .ds-light { display: block; }
+  :global(:root[data-theme='light']) .ds-head { filter: none; }
+  :global(:root.no-motion) .ds-head { filter: none; }
+
+  /* No celular o corpo é fino e só a cabeça recebe toque, para não atrapalhar o dedo na página. */
+  @media (max-width: 1099px) {
+    .dragon-scroll { pointer-events: none; }
+    .ds-body { cursor: default; }
+    .ds-thumb { pointer-events: auto; opacity: 0.92; }
+    .ds-head { filter: none; }
+  }
+  @media print { .dragon-scroll { display: none; } }
+
+  /* Marcas das seções no trilho */
+  .ds-marks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  :global(.ds-mark) {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    transform: translate(var(--mx), var(--my)) rotate(45deg);
+    background: var(--sky);
+    border: 2px solid var(--gold);
+    border-radius: 2px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  :global(.ds-mark::after) {
+    content: attr(data-label);
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: rotate(-45deg) translate(0, -50%);
+    transform-origin: right center;
+    white-space: nowrap;
+    font: 600 0.8rem/1 var(--font-body);
+    color: var(--text);
+    background: var(--sky-deep);
+    border: 1px solid var(--horizon);
+    border-radius: 6px;
+    padding: 0.35rem 0.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  :global(.ds-mark:hover::after) { opacity: 1; }
+  :global(.ds-mark.passed) { background: var(--gold); }
+  :global(.ds-mark[hidden]) { display: none; }
+  @media (max-width: 1099px) {
+    :global(.ds-mark) { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-width: 1.5px; pointer-events: none; }
+    :global(.ds-mark::after) { display: none; }
+  }
+
+  /* Segredo: o dragão do infinito acorda */
+  .ds-egg-msg {
+    position: fixed;
+    right: calc(var(--ds-w) + 0.8rem);
+    top: 5.5rem;
+    max-width: 16rem;
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+    background: var(--sky-deep);
+    color: var(--gold);
+    font: 600 var(--step--1) / 1.4 var(--font-display);
+    box-shadow: 0 10px 30px rgba(5, 7, 15, 0.4);
+  }
+  .ds-egg-msg:empty { display: none; }
+  .dragon-scroll.egg .ds-thumb { animation: ds-spin 1.6s cubic-bezier(0.5, 0, 0.3, 1); }
+  .dragon-scroll.egg .ds-belly, .dragon-scroll.egg .ds-tail, .dragon-scroll.egg .ds-spines { animation: ds-glow 1.6s ease-in-out 2; }
+  @keyframes ds-spin {
+    0% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(0) scale(1); }
+    50% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(200deg) scale(1.25); }
+    100% { transform: translate(var(--ds-x, 0px), var(--ds-y, 0px)) rotate(360deg) scale(1); }
+  }
+  @keyframes ds-glow { 50% { filter: drop-shadow(0 0 10px var(--gold)) brightness(1.35); } }
+</style>
+
+<script>
+  import { motionAllowed } from '../scripts/prefs';
+
+  const root = document.documentElement;
+  const box = document.querySelector<HTMLElement>('.dragon-scroll')!;
+  const svg = box.querySelector<SVGSVGElement>('.ds-body')!;
+  const thumb = box.querySelector<HTMLElement>('.ds-thumb')!;
+  const $ = (c: string) => svg.querySelector<SVGPathElement>(c)!;
+  const track = $('.ds-track'), belly = $('.ds-belly'), scales = $('.ds-scales');
+  const spines = $('.ds-spines'), legs = $('.ds-legs'), tail = $('.ds-tail');
+  const valueText = box.dataset.valueText || '{n}%';
+
+  root.classList.add('has-dragon-scroll');
+
+  let W = 0, H = 0, headW = 0, headH = 0, top = 0, bottom = 0, amp = 0, period = 0, bw = 14;
+  let pending = false;
+  let dragging = false;
+  let pressed = false;
+  let dragOffset = 0;
+  let startY = 0;
+  let marks: { el: HTMLElement; sec: HTMLElement; p: number }[] = [];
+  const marksBox = box.querySelector<HTMLElement>('.ds-marks')!;
+  const reduce = () => !motionAllowed();
+
+  // O caminho do corpo: uma onda em S, do topo até a base do trilho.
+  const xAt = (y: number) => W / 2 + amp * Math.sin(((y - top) / period) * Math.PI * 2);
+  const slopeAt = (y: number) => (amp * Math.PI * 2 / period) * Math.cos(((y - top) / period) * Math.PI * 2);
+
+  function measure() {
+    const r = box.getBoundingClientRect();
+    W = r.width;
+    H = r.height;
+    headW = thumb.offsetWidth;
+    headH = thumb.offsetHeight;
+    const wide = W > 100;
+    amp = wide ? 32 : 6;
+    bw = wide ? 19 : 5;
+    period = wide ? 340 : 260;
+    top = headH * 0.55; // o corpo começa logo abaixo de onde a cabeça fica no topo
+    bottom = H - 8;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.style.setProperty('--ds-bw', `${bw}px`);
+    track.setAttribute('d', line(top, bottom));
+    placeMarks();
+  }
+
+  // Marcas das seções: onde a cabeça fica quando aquela seção chega ao topo da tela.
+  function placeMarks() {
+    const secs = [...document.querySelectorAll<HTMLElement>('main section[id]')].filter((s) => s.querySelector(':scope h2'));
+    const max = root.scrollHeight - window.innerHeight;
+    if (marks.length !== secs.length) {
+      marksBox.textContent = '';
+      marks = secs.map((sec) => {
+        const el = document.createElement('span');
+        el.className = 'ds-mark';
+        el.dataset.label = sec.querySelector('h2')!.textContent!.trim();
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sec.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
+        });
+        marksBox.append(el);
+        return { el, sec, p: 0 };
+      });
+    }
+    const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    for (const m of marks) {
+      const y = m.sec.getBoundingClientRect().top + window.scrollY - pad;
+      m.p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      const my = headYFor(m.p) + headH * 0.5;
+      m.el.style.setProperty('--mx', `${xAt(my).toFixed(1)}px`);
+      m.el.style.setProperty('--my', `${my.toFixed(1)}px`);
+      // Marcas muito juntas (seções curtas no fim da página) não aparecem, para não embolar.
+      m.el.hidden = false;
+    }
+    let last = -Infinity;
+    for (const m of marks) {
+      const my = headYFor(m.p);
+      if (my - last < 18) m.el.hidden = true; else last = my;
+    }
+  }
+
+  function line(y0: number, y1: number) {
+    let d = `M${xAt(y0).toFixed(1)} ${y0.toFixed(1)}`;
+    for (let y = y0 + 4; y < y1; y += 4) d += `L${xAt(y).toFixed(1)} ${y.toFixed(1)}`;
+    return d + `L${xAt(y1).toFixed(1)} ${y1.toFixed(1)}`;
+  }
+
+  function progress() {
+    const max = root.scrollHeight - window.innerHeight;
+    return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  }
+
+  // Posição da cabeça na tela para um progresso p (0 = topo, 1 = fim).
+  const headYFor = (p: number) => p * (H - headH);
+
+  function draw() {
+    pending = false;
+    const p = progress();
+    const hy = headYFor(p); // topo da cabeça
+    const neckY = hy + headH * 0.82; // onde o pescoço encontra o corpo
+    // A cabeça fica centrada no trilho; o pescoço (meio-baixo da imagem) cai sobre o corpo.
+    // No celular a cabeça é mais larga que o trilho: fica encostada na borda direita.
+    const hx = headW >= W ? W - headW - 4 : Math.min(Math.max(xAt(neckY) - headW * 0.55, 0), W - headW);
+    thumb.style.setProperty('--ds-x', `${hx}px`);
+    thumb.style.setProperty('--ds-y', `${hy}px`);
+    for (const m of marks) m.el.classList.toggle('passed', m.p <= p + 0.001);
+    const pct = Math.round(p * 100);
+    thumb.setAttribute('aria-valuenow', String(pct));
+    thumb.setAttribute('aria-valuetext', valueText.replace('{n}', String(pct)));
+
+    // Com animação: o corpo dourado vai do topo até o pescoço. Sem animação: corpo inteiro, parado.
+    const full = !motionAllowed();
+    const y0 = top;
+    const y1 = full ? bottom : Math.max(top, neckY);
+    const body = y1 - y0 > 2 ? line(y0, y1) : '';
+    belly.setAttribute('d', body);
+    scales.setAttribute('d', body);
+
+    // Espinhos no dorso, de um lado só, apontando para fora da curva.
+    let sp = '';
+    const step = W > 100 ? 24 : 18;
+    const size = W > 100 ? 12 : 4;
+    for (let y = y0 + 10; y < y1 - 10; y += step) {
+      const x = xAt(y);
+      const s = slopeAt(y);
+      const len = Math.hypot(1, s);
+      const nx = -1 / len, ny = s / len; // normal à esquerda
+      const tx = s / len, ty = 1 / len; // tangente
+      const off = bw / 2;
+      const bx = x + nx * off, by = y + ny * off;
+      sp += `M${(bx - tx * 5).toFixed(1)} ${(by - ty * 5).toFixed(1)}L${(bx + nx * size + tx * 3).toFixed(1)} ${(by + ny * size + ty * 3).toFixed(1)}L${(bx + tx * 5).toFixed(1)} ${(by + ty * 5).toFixed(1)}Z`;
+    }
+    spines.setAttribute('d', sp);
+
+    // Quatro patas com três garras cada, em pontos fixos do corpo, quando o corpo já passou por ali.
+    let lg = '';
+    if (W > 100) {
+      [0.22, 0.42, 0.62, 0.82].forEach((f, i) => {
+        const y = top + f * (bottom - top);
+        if (y > y1 - 12) return;
+        const x = xAt(y);
+        const side = i % 2 === 0 ? 1 : -1;
+        const kx = x + side * (bw / 2 + 16), ky = y + 12; // joelho
+        const fx = kx + side * 10, fy = ky + 15; // pé
+        lg += `M${x.toFixed(1)} ${y.toFixed(1)}Q${(x + side * 18).toFixed(1)} ${(y - 2).toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}L${fx.toFixed(1)} ${fy.toFixed(1)}`;
+        lg += `M${fx.toFixed(1)} ${fy.toFixed(1)}l${(side * 7).toFixed(1)} 3M${fx.toFixed(1)} ${fy.toFixed(1)}l${(side * 5).toFixed(1)} 7M${fx.toFixed(1)} ${fy.toFixed(1)}l0 8`;
+      });
+    }
+    legs.setAttribute('d', lg);
+
+    // Cauda em chama na ponta do corpo (no topo do trilho), visível quando o corpo existe.
+    if (y1 - y0 > 30) {
+      const x = xAt(y0), y = y0;
+      const k = W > 100 ? 1.25 : 0.45;
+      tail.setAttribute('d', `M${x - 6 * k} ${y + 4 * k}C${x - 22 * k} ${y - 8 * k} ${x - 10 * k} ${y - 22 * k} ${x - 14 * k} ${y - 34 * k}C${x - 2 * k} ${y - 24 * k} ${x + 2 * k} ${y - 30 * k} ${x + 4 * k} ${y - 42 * k}C${x + 10 * k} ${y - 26 * k} ${x + 22 * k} ${y - 20 * k} ${x + 16 * k} ${y - 4 * k}C${x + 12 * k} ${y + 2 * k} ${x + 6 * k} ${y + 6 * k} ${x - 6 * k} ${y + 4 * k}Z`);
+    } else tail.setAttribute('d', '');
+  }
+
+  function request() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(draw);
+    }
+  }
+
+  function scrollToProgress(p: number, smooth = false) {
+    const max = root.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.min(1, Math.max(0, p)) * max, behavior: smooth && motionAllowed() ? 'smooth' : 'auto' });
+  }
+  const progressFromHeadTop = (y: number) => (H - headH > 0 ? y / (H - headH) : 0);
+
+  // Arrastar a cabeça. Um clique sem arrastar (menos de 4 px) volta ao topo.
+  thumb.addEventListener('pointerdown', (e) => {
+    pressed = true;
+    dragging = false;
+    startY = e.clientY;
+    thumb.setPointerCapture(e.pointerId);
+    const r = thumb.getBoundingClientRect();
+    dragOffset = e.clientY - r.top;
+    e.preventDefault();
+  });
+  thumb.addEventListener('pointermove', (e) => {
+    if (!pressed) return;
+    if (!dragging && Math.abs(e.clientY - startY) < 4) return;
+    dragging = true;
+    const y = e.clientY - box.getBoundingClientRect().top - dragOffset;
+    scrollToProgress(progressFromHeadTop(y));
+  });
+  thumb.addEventListener('pointerup', () => {
+    if (pressed && !dragging) clickHead();
+    pressed = false;
+    dragging = false;
+  });
+  thumb.addEventListener('pointercancel', () => { pressed = false; dragging = false; });
+
+  let taps: number[] = [];
+  function clickHead() {
+    if (window.scrollY > 2) {
+      scrollToProgress(0, true);
+      return;
+    }
+    // Já no topo: 5 toques rápidos acordam o dragão.
+    const now = Date.now();
+    taps = [...taps.filter((t) => now - t < 2500), now];
+    if (taps.length >= 5) { taps = []; wake(); }
+  }
+
+  // Clicar no trilho leva até aquele ponto (só no computador)
+  svg.addEventListener('click', (e) => {
+    const y = e.clientY - box.getBoundingClientRect().top - headH / 2;
+    scrollToProgress(progressFromHeadTop(y), true);
+  });
+
+  // Teclado, quando a cabeça tem foco
+  thumb.addEventListener('keydown', (e) => {
+    const page = window.innerHeight * 0.9;
+    const map: Record<string, number> = {
+      ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page,
+    };
+    if (e.key in map) {
+      e.preventDefault();
+      window.scrollBy({ top: map[e.key], behavior: 'auto' });
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      scrollToProgress(e.key === 'Home' ? 0 : 1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      scrollToProgress(0, true);
+    }
+  });
+
+  // Segredo: o dragão do infinito acorda.
+  const msg = box.querySelector<HTMLElement>('.ds-egg-msg')!;
+  let eggTimer = 0;
+  function wake() {
+    if (motionAllowed()) {
+      box.classList.remove('egg');
+      void box.offsetWidth;
+      box.classList.add('egg');
+    }
+    msg.textContent = msg.dataset.text!;
+    clearTimeout(eggTimer);
+    eggTimer = window.setTimeout(() => { msg.textContent = ''; box.classList.remove('egg'); }, 5000);
+  }
+  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  const word = 'ryujin';
+  let seq: string[] = [];
+  let typed = '';
+  document.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    seq = [...seq, k].slice(-konami.length);
+    if (seq.join() === konami.join()) { seq = []; wake(); }
+    if (k.length === 1) {
+      typed = (typed + k).slice(-word.length);
+      if (typed === word) { typed = ''; wake(); }
+    }
+  });
+
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', () => { measure(); request(); });
+  window.addEventListener('prefs-change', () => { measure(); request(); });
+  new ResizeObserver(() => { measure(); request(); }).observe(document.body);
+  measure();
+  draw();
+</script>

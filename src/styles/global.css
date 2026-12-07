@@ -1,0 +1,289 @@
+/* ryujin.dev — estilos globais
+   Cores e fontes do manual de identidade visual (v2, céu noturno e ouro). */
+
+:root,
+:root[data-theme='dark'] {
+  --sky: #0b1430;          /* azul noturno: fundo */
+  --sky-deep: #121d40;     /* céu profundo: superfícies */
+  --horizon: #1f2b55;      /* bordas, nunca texto */
+  --gold: #e3b55a;         /* destaque */
+  --nebula: #9b87f5;       /* roxo: detalhes e estrelas */
+  --text: #f5f3ee;         /* branco estelar */
+  --muted: #a9b3cf;        /* texto secundário */
+  --ink: #05070f;          /* preto: rodapé */
+  --on-gold: #0b1430;
+  --star: #f5f3ee;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  /* céu ao amanhecer */
+  --sky: #f6f1e8;
+  --sky-deep: #ede6f5;
+  --horizon: #d8cfe3;
+  --gold: #8a6414;
+  --nebula: #5b45c8;
+  --text: #19203d;
+  --muted: #4a5272;
+  --ink: #19203d;
+  --on-gold: #f6f1e8;
+  --star: #5b45c8;
+  color-scheme: light;
+}
+
+/* Alto contraste: cores mais fortes, sem céu animado */
+:root.hc {
+  --muted: var(--text);
+  --horizon: var(--text);
+}
+:root.hc[data-theme='dark'] { --gold: #ffd27a; --sky: #000814; }
+:root.hc[data-theme='light'] { --gold: #5c4200; --sky: #ffffff; }
+
+:root {
+  --font-display: 'Space Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  --step-1: clamp(1.25rem, 1.18rem + 0.35vw, 1.45rem);
+  --step-2: clamp(1.6rem, 1.45rem + 0.75vw, 2.1rem);
+  --step-4: clamp(2.6rem, 1.9rem + 3.6vw, 5.4rem);
+  --rail: 30px; /* espaço reservado de cada lado para o dragão de rolagem (direita) */
+  --measure: 42rem;
+  font-size: 100%;
+}
+:root.easy-font { --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif; --font-display: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+:root.easy-font body { letter-spacing: 0.02em; word-spacing: 0.08em; }
+:root.dys-font { --font-body: 'OpenDyslexic', system-ui, sans-serif; --font-display: 'OpenDyslexic', system-ui, sans-serif; --font-mono: 'OpenDyslexic', ui-monospace, monospace; }
+:root.narrow-text { --measure: 32rem; }
+:root.ul-links a { text-decoration: underline !important; text-underline-offset: 0.2em; }
+
+@media (min-width: 1100px) {
+  :root { --rail: 170px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+:root.no-motion { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; font-weight: 600; }
+h2 { font-size: var(--step-2); color: var(--text); }
+h3 { font-size: var(--step-1); }
+p { margin: 0; max-width: var(--measure); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: fixed; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--gold); color: var(--on-gold);
+  padding: 0.7rem 1rem; border-radius: 6px; font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+.wrap {
+  width: min(100% - 2.5rem - 2 * var(--rail), 68rem);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(4.5rem, 10vw, 8rem);
+  position: relative;
+}
+.section-head { display: grid; gap: 0.9rem; margin-bottom: 2.5rem; }
+.section-head p { color: var(--muted); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  min-height: 2.9rem; padding: 0 1.3rem; border-radius: 999px;
+  font: 600 var(--step-0) / 1 var(--font-body);
+  text-decoration: none; cursor: pointer; border: 1.5px solid var(--gold);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.btn-gold { background: var(--gold); color: var(--on-gold); }
+.btn-gold:hover { background: transparent; color: var(--gold); }
+.btn-line { background: transparent; color: var(--gold); }
+.btn-line:hover { background: var(--gold); color: var(--on-gold); }
+
+:root.no-motion *, :root.no-motion *::before, :root.no-motion *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* Daltonismo: filtro aplicado à página inteira (definições em CvdFilters.astro). */
+:root[data-cvd='protanopia'] { filter: url(#cvd-protanopia); }
+:root[data-cvd='protanomalia'] { filter: url(#cvd-protanomalia); }
+:root[data-cvd='deuteranopia'] { filter: url(#cvd-deuteranopia); }
+:root[data-cvd='deuteranomalia'] { filter: url(#cvd-deuteranomalia); }
+:root[data-cvd='tritanopia'] { filter: url(#cvd-tritanopia); }
+:root[data-cvd='tritanomalia'] { filter: url(#cvd-tritanomalia); }
+:root[data-cvd='acromatopsia'] { filter: url(#cvd-acromatopsia); }
+:root[data-cvd='acromatomalia'] { filter: url(#cvd-acromatomalia); }
+
+/* WCAG 2.4.11: o item com foco nunca fica escondido atrás do menu fixo ou do botão de acessibilidade. */
+html { scroll-padding-top: 5.5rem; scroll-padding-bottom: 5rem; }
+
+/* WCAG 1.4.12: espaçamento de texto maior (linhas 1,5+, parágrafos 2x, letras 0,12em, palavras 0,16em). */
+:root.wide-text body { line-height: 1.9; }
+:root.wide-text body * { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+:root.wide-text :where(h1, h2, h3, h4) { line-height: 1.5; }
+:root.wide-text :where(main p, main li, main dd) { margin-bottom: 1em; }
+:root.wide-text :where(main p:last-child, main li:last-child, main dd:last-child) { margin-bottom: 0; }
+
+/* Leitura em voz alta: destaca o trecho que está sendo lido. */
+.tts-current {
+  outline: 3px dashed var(--gold);
+  outline-offset: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+
+.skip-link kbd { font-family: var(--font-mono); font-size: 0.8em; opacity: 0.8; margin-left: 0.4rem; }
+.skip-link:focus { top: 1rem; }
+
+/* Cursor grande (48 px), com contorno branco para aparecer em fundo claro e escuro. */
+:root.big-cursor, :root.big-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M6 3 L6 39 L15 30 L21 44 L28 41 L22 27 L35 27 Z' fill='%2305070F' stroke='%23F5F3EE' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto !important;
+}
+:root.big-cursor :where(a, button, label, select, summary, [role='switch'], input[type='checkbox'], input[type='radio']) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M16 22 V7 a4 4 0 0 1 8 0 V20 l2-1 a4 4 0 0 1 5 3 l1-.5 a4 4 0 0 1 5 3 l.5-.2 a4 4 0 0 1 5 3.5 V34 c0 6-4 11-11 11 h-5 c-4 0-7-2-9-5 L7 30 a4 4 0 0 1 6-5 Z' fill='%2305070F' stroke='%23F5F3EE' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 20 3, pointer !important;
+}
+:root.big-cursor :where(input[type='text'], input[type='email'], textarea) { cursor: text !important; }
+
+/* Com o dragão de rolagem ativo, a barra de rolagem do navegador fica escondida: o dragão faz esse papel. */
+:root.has-dragon-scroll { scrollbar-width: none; }
+:root.has-dragon-scroll::-webkit-scrollbar { display: none; }
+@media print { :root.has-dragon-scroll { scrollbar-width: auto; } }
+
+/* Selo de status dos projetos (lista e página de projeto). */
+.status {
+  font-size: var(--step--1);
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  }
+.s-planejado { color: var(--muted); }
+.s-andamento { color: var(--nebula); }
+.s-concluido { color: var(--gold); }
+
+/* Esconder decoração (e modo leitura): sem céu, constelação nem dragão fantasma. As cores ficam. */
+:root.no-deco #sky,
+:root.no-deco .sky-dragon,
+:root.no-deco .site-footer .tail { display: none !important; }
+
+/* Modo leitura: uma coluna de texto, fundo liso, sem enfeites. */
+:root.reader body { background: var(--sky); }
+:root.reader main :where(.wrap) { width: min(100% - 2.5rem - 2 * var(--rail), 44rem); }
+:root.reader main :where(.hero-grid, .groups, .phases, .split, .two, .alts, .colors, .uses, .features) { grid-template-columns: 1fr !important; }
+:root.reader main :where(.section) { padding-block: 3rem; }
+:root.reader main p, :root.reader main li, :root.reader main dd { font-size: 1.12em; line-height: 1.75; }
+:root.reader main :where(.name) { font-size: clamp(2.2rem, 1.8rem + 2vw, 3.2rem) !important; }
+
+/* "Reduzir transparência" do aparelho: sem efeito de vidro. */
+@media (prefers-reduced-transparency: reduce) {
+  .site-header { backdrop-filter: none !important; background: var(--sky) !important; }
+}
+
+/* Alto contraste do Windows (cores forçadas): o site usa as cores do sistema. */
+@media (forced-colors: active) {
+  #sky, .sky-dragon, .rg { display: none !important; }
+  .btn, .status, .a11y-open, .tts button, .ds-thumb { border: 1px solid ButtonText !important; }
+  .ds-head { forced-color-adjust: none; }
+  .ds-belly, .ds-legs { stroke: CanvasText !important; }
+  .ds-spines, .ds-tail { fill: CanvasText !important; }
+  .ds-scales { display: none; }
+  .ds-track { stroke: GrayText !important; }
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
+
+/* Alvos de toque com pelo menos 44 px (links soltos em listas, rodapé e botões de ícone). */
+@media (pointer: coarse) {
+  :root :is(.site-footer a, .cert-link, .links a, .toc a, nav a, .crumb a, .social a, .tools a, .site-header .brand, .gh a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Forced colors: marcas do dragão e dicas também seguem o sistema. */
+@media (forced-colors: active) {
+  .ds-mark { background: Canvas !important; border-color: CanvasText !important; }
+  .term-btn { text-decoration-color: CanvasText !important; }
+}
+
+/* Transições suaves entre páginas (navegadores que suportam), só quando movimento é permitido. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 160ms ease-out both vt-out; }
+  ::view-transition-new(root) { animation: 220ms ease-out both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+:root.no-motion::view-transition-old(*),
+:root.no-motion::view-transition-new(*),
+:root.no-motion::view-transition-group(*) { animation: none !important; }
+
+/* Impressão: a página vira um documento limpo, parecido com um currículo. */
+@media print {
+  @page { margin: 16mm 14mm; }
+  :root, :root[data-theme] {
+    --sky: #fff; --sky-deep: #fff; --ink: #fff; --text: #111827; --muted: #374151; --gold: #6b4e0f; --horizon: #d1d5db; --nebula: #4c3d99;
+    font-size: 11pt;
+  }
+  html, body { background: #fff !important; color: #111827 !important; color-scheme: light !important; }
+  #sky, .sky-dragon, .dragon-scroll, .a11y-open, .skip-links, .site-header .tools, #site-nav, .site-footer .tail,
+  .rg, .tts, .resume, .actions, .simple-toggle, dialog, .ds-egg-msg, .copy-email, .more { display: none !important; }
+  .site-header { position: static; backdrop-filter: none; background: #fff; border-bottom: 2px solid #6b4e0f; }
+  .hero { min-height: 0 !important; padding-block: 1rem 0.5rem !important; }
+  .hero-grid { grid-template-columns: 1fr !important; }
+  .section { padding-block: 1.2rem !important; break-inside: auto; }
+  h2, h3, h4 { break-after: avoid; }
+  li, .item, .entry, dl div, .phase, .cert-list li { break-inside: avoid; }
+  .wrap { width: 100% !important; }
+  .site-footer { background: #fff !important; color: #374151 !important; border-top: 1px solid #d1d5db; padding: 0.6rem 0 0; }
+  .site-footer a, .site-footer .brand { color: #6b4e0f !important; }
+  a { color: #6b4e0f !important; }
+  main a[href^='http']::after, main a[href^='mailto:']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #4b5563;
+    overflow-wrap: anywhere;
+  }
+  main a[href^='mailto:']::after { content: ''; }
+  .btn { border: 1px solid #6b4e0f !important; background: none !important; color: #6b4e0f !important; }
+  .photo :is(img, picture img) { width: 110px !important; }
+  .photo { justify-self: start !important; width: 110px !important; }
+  .sobre { grid-template-columns: 1fr 120px !important; }
+  .phases { grid-template-columns: repeat(2, 1fr) !important; }
+  .groups { grid-template-columns: 1fr 1fr !important; }
+  * { box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
+}

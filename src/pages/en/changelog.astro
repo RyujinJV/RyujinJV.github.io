@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import ChangelogPage from '../../components/ChangelogPage.astro';
+import { routes } from '../../i18n/ui';
+---
+<Base lang="en" title={"Site changes · ryujin.dev"} description={"Version history of the ryujin.dev site."} paths={routes.mudancas} og="mudancas" crumb={"Site changes"}>
+  <ChangelogPage lang="en" />
+</Base>

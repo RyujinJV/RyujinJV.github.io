@@ -1,0 +1,62 @@
+---
+import { useT, htmlLang, type Lang } from '../i18n/ui';
+import { cursos } from '../data/cursos';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const fmt = new Intl.DateTimeFormat(htmlLang[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<section id="formacao" class="section" aria-labelledby="formacao-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="formacao-title">{t('formacao.title')}</h2>
+    </div>
+    <article class="entry">
+      <p class="when">{t('formacao.etec.when')}</p>
+      <div>
+        <h3>{t('formacao.etec.title')}</h3>
+        <p class="where">{t('formacao.etec.where')}</p>
+        <p>{t('formacao.etec.text')}</p>
+      </div>
+    </article>
+    <div class="courses">
+      <h3>{t('formacao.cursos.title')}</h3>
+      <ul class="cert-list">
+        {cursos.map((c) => (
+          <li>
+            <div class="cert-main">
+              <span class="cert-name">{c.nome[lang]}</span>
+              <span class="cert-meta">{c.instituicao}, {c.horas} h, <time datetime={c.data}>{fmt.format(new Date(c.data))}</time></span>
+            </div>
+            <a class="cert-link" href={c.verificar} target="_blank" rel="noopener">
+              {t('formacao.cursos.verify')}<span class="visually-hidden">: {c.nome[lang]}</span>
+            </a>
+            {c.codigo && <span class="cert-code" data-tts-skip>{t('formacao.cursos.code')} <code>{c.codigo}</code></span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .entry { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.5rem; }
+  .when { color: var(--gold); font-weight: 600; font-size: var(--step--1); padding-top: 0.3rem; }
+  .entry h3 { margin-bottom: 0.3rem; }
+  .where { color: var(--muted); margin-bottom: 0.9rem; }
+  .courses { margin-top: 3rem; padding-left: 12.5rem; display: grid; gap: 0.5rem; }
+  .courses h3 { font-size: var(--step-0); font-family: var(--font-body); }
+  .cert-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; }
+  .cert-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--horizon); }
+  .cert-main { display: grid; gap: 0.2rem; }
+  .cert-name { font-weight: 600; }
+  .cert-meta { color: var(--muted); font-size: var(--step--1); }
+  .cert-link { color: var(--gold); align-self: start; font-size: var(--step--1); white-space: nowrap; }
+  .cert-code { grid-column: 1 / -1; color: var(--muted); font-size: var(--step--1); overflow-wrap: anywhere; }
+  .cert-code code { font-family: var(--font-mono); font-size: 0.9em; }
+  @media (max-width: 760px) {
+    .entry { grid-template-columns: 1fr; gap: 0.5rem; }
+    .courses { padding-left: 0; }
+    .cert-list li { grid-template-columns: 1fr; }
+  }
+</style>

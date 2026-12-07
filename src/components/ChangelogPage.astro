@@ -1,0 +1,29 @@
+---
+import ProsePage from './ProsePage.astro';
+import { tx, htmlLang, type Lang } from '../i18n/ui';
+import { mudancas } from '../data/mudancas';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fmt = new Intl.DateTimeFormat(htmlLang[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const c = {
+  pt: { title: 'Mudanças no site', lead: 'O que mudou em cada versão, da mais nova para a mais antiga.', v: 'Versão', nota: 'O site ainda não foi publicado: estas versões existem só no código.' },
+  en: { title: 'Site changes', lead: 'What changed in each version, newest first.', v: 'Version', nota: 'The site has not been published yet: these versions exist only in the code.' },
+  es: { title: 'Cambios en el sitio', lead: 'Lo que cambió en cada versión, de la más nueva a la más antigua.', v: 'Versión', nota: 'El sitio todavía no fue publicado: estas versiones existen solo en el código.' },
+}[lang];
+---
+<ProsePage lang={lang} title={c.title} lead={c.lead}>
+  <p class="nota">{c.nota}</p>
+  {mudancas.map((m) => (
+    <section aria-labelledby={`v-${m.versao}`}>
+      <h2 id={`v-${m.versao}`}>{c.v} {m.versao}: {tx(m.titulo, lang)}</h2>
+      <p class="date"><time datetime={m.data}>{fmt.format(new Date(m.data))}</time></p>
+      <ul>{m.itens.map((i) => <li>{tx(i, lang)}</li>)}</ul>
+    </section>
+  ))}
+</ProsePage>
+
+<style>
+  .nota { color: var(--muted); }
+  .date { color: var(--gold); font-size: var(--step--1); font-weight: 600; }
+  ul { padding-left: 1.3rem; margin: 0; display: grid; gap: 0.4rem; max-width: var(--measure); }
+</style>

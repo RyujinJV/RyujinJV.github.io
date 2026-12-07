@@ -1,0 +1,100 @@
+---
+// Termo técnico com explicação curta (toggletip). Toque/clique abre; Esc ou clique fora fecha.
+// A explicação é inserida numa região "status" para o leitor de tela anunciar.
+import { glossario } from '../data/glossario';
+import { useT, tx, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; id: string; label: string }
+const { lang, id, label } = Astro.props;
+const t = useT(lang);
+const g = glossario[id];
+const def = g ? tx(g, lang) : '';
+const uid = `term-${id}-${Math.random().toString(36).slice(2, 7)}`;
+---
+{g ? (
+  <span class="term">
+    <button type="button" class="term-btn" aria-expanded="false" aria-controls={uid} aria-label={t('term.label', { t: label })} data-def={def}>{label}</button>
+    <span id={uid} class="term-tip" role="status"></span>
+  </span>
+) : <span>{label}</span>}
+
+<style>
+  .term { position: relative; display: inline; }
+  .term-btn {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+  .term-btn[aria-expanded='true'] { color: var(--gold); }
+  /* Área de toque maior no celular, sem mudar o desenho do texto. */
+  @media (pointer: coarse) { .term-btn { padding-block: 0.6rem; margin-block: -0.6rem; } }
+  .term-tip:empty { display: none; }
+  .term-tip {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 35;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 2.5rem));
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+    background: var(--sky-deep);
+    color: var(--text);
+    font: 400 0.95rem/1.5 var(--font-body);
+    letter-spacing: normal;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(5, 7, 15, 0.35);
+    white-space: normal;
+  }
+  @media print { .term-tip { display: none; } .term-btn { text-decoration: none; } }
+</style>
+
+<script>
+  function closeAll(except?: HTMLButtonElement) {
+    document.querySelectorAll<HTMLButtonElement>('.term-btn[aria-expanded="true"]').forEach((b) => {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false');
+      const tip = document.getElementById(b.getAttribute('aria-controls')!);
+      if (tip) { tip.textContent = ''; tip.style.left = ''; }
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.term-btn');
+    if (!btn) {
+      if (!(e.target as HTMLElement).closest('.term-tip')) closeAll();
+      return;
+    }
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    closeAll(btn);
+    const tip = document.getElementById(btn.getAttribute('aria-controls')!)!;
+    if (open) {
+      btn.setAttribute('aria-expanded', 'false');
+      tip.textContent = '';
+      return;
+    }
+    btn.setAttribute('aria-expanded', 'true');
+    tip.textContent = '';
+    // Pequena espera para o leitor de tela perceber a mudança e anunciar.
+    setTimeout(() => {
+      tip.textContent = btn.dataset.def ?? '';
+      tip.style.left = '0px';
+      const r = tip.getBoundingClientRect();
+      const over = r.right - (document.documentElement.clientWidth - 12);
+      if (over > 0) tip.style.left = `${-over}px`;
+    }, 60);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const openBtn = document.querySelector<HTMLButtonElement>('.term-btn[aria-expanded="true"]');
+    if (!openBtn) return;
+    closeAll();
+    openBtn.focus();
+  });
+</script>

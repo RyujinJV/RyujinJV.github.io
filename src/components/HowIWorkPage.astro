@@ -1,0 +1,58 @@
+---
+// "Como eu trabalho": princípios que o João já aplica neste site.
+// RASCUNHO para o João revisar: cada item tem que ser verdade para ele.
+import ProsePage from './ProsePage.astro';
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = {
+  pt: {
+    title: 'Como eu trabalho',
+    lead: 'Os cuidados que levo para cada projeto, inclusive este site.',
+    itens: [
+      ['Mostro o status real', 'Cada projeto diz se está planejado, em andamento ou concluído, e só lista as tecnologias que eu usei de verdade. Se ainda estou aprendendo algo, escrevo isso.'],
+      ['Documento as decisões', 'Anoto o que fiz e por quê. Assim, quem lê entende o caminho, e eu também, quando volto ao projeto depois de um tempo.'],
+      ['Acessibilidade desde o começo', 'Penso em teclado, leitor de tela, contraste e movimento desde o primeiro rascunho, e não só no fim.'],
+      ['Aprendo construindo', 'Sigo um roteiro de estudos em ordem de prioridade e transformo cada etapa em um projeto prático.'],
+      ['Automatizo o que se repete', 'Neste site, os testes e a verificação de acessibilidade estão configurados para rodar sozinhos a cada mudança no código.'],
+      ['Cuido da privacidade', 'Publico só o necessário. Este site não usa cookies nem ferramentas de rastreamento.'],
+    ],
+  },
+  en: {
+    title: 'How I work',
+    lead: 'The care I put into every project, including this site.',
+    itens: [
+      ['I show the real status', 'Every project says whether it is planned, in progress or done, and lists only the technologies I actually used. If I am still learning something, I say so.'],
+      ['I document decisions', 'I write down what I did and why. That way readers understand the path, and so do I when I come back to the project later.'],
+      ['Accessibility from the start', 'I think about keyboard, screen readers, contrast and motion from the first draft, not only at the end.'],
+      ['I learn by building', 'I follow a study plan in order of priority and turn each step into a hands-on project.'],
+      ['I automate what repeats', 'On this site, tests and accessibility checks are set up to run by themselves on every code change.'],
+      ['I care about privacy', 'I publish only what is needed. This site uses no cookies and no tracking tools.'],
+    ],
+  },
+  es: {
+    title: 'Cómo trabajo',
+    lead: 'El cuidado que pongo en cada proyecto, incluido este sitio.',
+    itens: [
+      ['Muestro el estado real', 'Cada proyecto dice si está planeado, en desarrollo o terminado, y solo menciona las tecnologías que de verdad usé. Si todavía estoy aprendiendo algo, lo digo.'],
+      ['Documento las decisiones', 'Anoto lo que hice y por qué. Así, quien lee entiende el camino, y yo también, cuando vuelvo al proyecto tiempo después.'],
+      ['Accesibilidad desde el principio', 'Pienso en el teclado, los lectores de pantalla, el contraste y el movimiento desde el primer borrador, no solo al final.'],
+      ['Aprendo construyendo', 'Sigo un plan de estudio en orden de prioridad y convierto cada etapa en un proyecto práctico.'],
+      ['Automatizo lo que se repite', 'En este sitio, las pruebas y la revisión de accesibilidad están configuradas para ejecutarse solas con cada cambio en el código.'],
+      ['Cuido la privacidad', 'Publico solo lo necesario. Este sitio no usa cookies ni herramientas de rastreo.'],
+    ],
+  },
+}[lang];
+---
+<ProsePage lang={lang} title={c.title} lead={c.lead}>
+  <ul class="principles">
+    {c.itens.map(([h, p]) => <li><h2>{h}</h2><p>{p}</p></li>)}
+  </ul>
+</ProsePage>
+
+<style>
+  .principles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2rem 2.5rem; }
+  .principles li { border-top: 2px solid var(--gold); padding-top: 1rem; display: grid; gap: 0.5rem; align-content: start; }
+  .principles h2 { font-size: var(--step-1); }
+  .principles p { color: var(--muted); }
+</style>

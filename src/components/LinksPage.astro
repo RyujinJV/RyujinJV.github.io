@@ -1,0 +1,64 @@
+---
+// Página de links (estilo "link na bio"), com QR code do site e cartão de contato (vCard).
+import QRCode from 'qrcode';
+import ProsePage from './ProsePage.astro';
+import { routes, homeHref, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+import { cvVisivel } from '../data/flags';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const siteUrl = new URL(homeHref(lang), Astro.site).href;
+// QR code gerado no build, em SVG (nítido em qualquer tamanho, sem depender de serviço externo).
+const qr = await QRCode.toString(siteUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0B1430', light: '#FFFFFF' } });
+const c = {
+  pt: { title: 'Links', lead: 'Todos os meus links em um só lugar.', site: 'Portfólio', projetos: 'Projetos', email: 'Enviar e-mail', cv: 'Currículo', vcard: 'Salvar meu contato', vcardHint: 'Arquivo .vcf para a agenda do celular. Não inclui telefone.', qrH: 'QR code do site', qrAlt: `QR code que abre ${siteUrl}`, qrP: 'Aponte a câmera do celular para abrir o site.' },
+  en: { title: 'Links', lead: 'All my links in one place.', site: 'Portfolio', projetos: 'Projects', email: 'Send an email', cv: 'Résumé', vcard: 'Save my contact', vcardHint: '.vcf file for your phone contacts. No phone number included.', qrH: 'Site QR code', qrAlt: `QR code that opens ${siteUrl}`, qrP: 'Point your phone camera at it to open the site.' },
+  es: { title: 'Enlaces', lead: 'Todos mis enlaces en un solo lugar.', site: 'Portafolio', projetos: 'Proyectos', email: 'Enviar un correo', cv: 'Currículum', vcard: 'Guardar mi contacto', vcardHint: 'Archivo .vcf para los contactos del celular. No incluye teléfono.', qrH: 'Código QR del sitio', qrAlt: `Código QR que abre ${siteUrl}`, qrP: 'Apunta la cámara del celular para abrir el sitio.' },
+}[lang];
+const links = [
+  { label: c.site, href: homeHref(lang) },
+  { label: c.projetos, href: `${homeHref(lang)}#projetos` },
+  { label: 'GitHub', href: perfil.github, rel: 'me noopener' },
+  { label: 'LinkedIn', href: perfil.linkedin, rel: 'me noopener' },
+  { label: c.email, href: `mailto:${perfil.email}` },
+  ...(cvVisivel ? [{ label: c.cv, href: routes.cv[lang] }] : []),
+];
+---
+<ProsePage lang={lang} title={c.title} lead={c.lead}>
+  <ul class="link-list">
+    {links.map((l) => <li><a class="big-link" href={l.href} rel={l.rel}>{l.label}</a></li>)}
+    <li>
+      <a class="big-link" href="/joao-victor-pires.vcf" download aria-describedby="vcard-hint">{c.vcard}</a>
+      <p id="vcard-hint" class="hint">{c.vcardHint}</p>
+    </li>
+  </ul>
+  <section aria-labelledby="qr-title" class="qr">
+    <h2 id="qr-title">{c.qrH}</h2>
+    <div class="qr-code" role="img" aria-label={c.qrAlt} set:html={qr} />
+    <p>{c.qrP}</p>
+    <p class="url">{siteUrl}</p>
+  </section>
+</ProsePage>
+
+<style>
+  .link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; max-width: 28rem; }
+  .big-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.4rem;
+    padding: 0.6rem 1.2rem;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+  }
+  .big-link:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
+  .hint { color: var(--muted); font-size: var(--step--1); margin-top: 0.4rem; text-align: center; }
+  .qr { max-width: 28rem; }
+  .qr-code { width: min(16rem, 70vw); background: #fff; padding: 0.6rem; border-radius: 14px; }
+  .qr-code :global(svg) { display: block; width: 100%; height: auto; }
+  .url { font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); overflow-wrap: anywhere; }
+</style>

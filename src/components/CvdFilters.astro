@@ -1,0 +1,43 @@
+---
+// Filtros de correção de cor para daltonismo (daltonização).
+// Protan/deutan/tritan: matriz de simulação de Machado et al. (2009) + redistribuição do erro
+// para canais que a pessoa enxerga (método de Fidaner). "-anomalia" usa intensidade 0,6.
+// Acromatopsia: tons de cinza com mais contraste. Acromatomalia: cores mais saturadas.
+const matrices: Record<string, string> = {
+  protanopia: '1 0 0 0 0  0.4789 0.4769 0.0442 0 0  0.5973 -0.6887 1.0914 0 0  0 0 0 1 0',
+  protanomalia: '1 0 0 0 0  0.3297 0.6319 0.0384 0 0  0.4376 -0.5161 1.0785 0 0  0 0 0 1 0',
+  deuteranopia: '1 0 0 0 0  0.1628 0.725 0.1122 0 0  0.4547 -0.6454 1.1907 0 0  0 0 0 1 0',
+  deuteranomalia: '1 0 0 0 0  0.1351 0.7928 0.0721 0 0  0.3272 -0.4527 1.1255 0 0  0 0 0 1 0',
+  tritanopia: '0.7412 -0.4072 0.666 0 0  0.0751 0.5852 0.3397 0 0  0 0 1 0 0  0 0 0 1 0',
+  tritanomalia: '0.8941 -0.1759 0.2818 0 0  0.0312 0.8058 0.163 0 0  0 0 1 0 0  0 0 0 1 0',
+};
+---
+<svg class="cvd-filters" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    {Object.entries(matrices).map(([id, values]) => (
+      <filter id={`cvd-${id}`}>
+        <feColorMatrix type="matrix" values={values} />
+      </filter>
+    ))}
+    <filter id="cvd-acromatopsia" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.2" intercept="-0.1" />
+        <feFuncG type="linear" slope="1.2" intercept="-0.1" />
+        <feFuncB type="linear" slope="1.2" intercept="-0.1" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="cvd-acromatomalia" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="1.7" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.1" intercept="-0.05" />
+        <feFuncG type="linear" slope="1.1" intercept="-0.05" />
+        <feFuncB type="linear" slope="1.1" intercept="-0.05" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+
+<style>
+  .cvd-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>

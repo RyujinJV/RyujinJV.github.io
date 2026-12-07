@@ -1,0 +1,349 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { CVD_TYPES, TEXT_SCALES } from '../scripts/prefs';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+const cvdOptions = CVD_TYPES.map((c) => [c, t(`a11y.cvd.${c}` as const)] as const);
+const sw = (key: string, label: string) => ({ key, label });
+const textSwitches = [sw('spacing', t('a11y.spacing')), sw('measure', t('a11y.measure')), sw('links', t('a11y.links'))];
+const motionSwitches = [
+  sw('motion', t('a11y.motion')),
+  sw('deco', t('a11y.deco')),
+  sw('reader', t('a11y.reader')),
+  sw('guide', t('a11y.guide')),
+  sw('cursor', t('a11y.cursor')),
+];
+const profiles = [
+  ['visao', t('a11y.profile.visao')],
+  ['dislexia', t('a11y.profile.dislexia')],
+  ['tdah', t('a11y.profile.tdah')],
+  ['movimento', t('a11y.profile.movimento')],
+] as const;
+---
+<button class="a11y-open" type="button" aria-haspopup="dialog" aria-controls="a11y-panel">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2" /><path d="M4.5 8.5 12 10l7.5-1.5M12 10v5m0 0-3.5 6.5M12 15l3.5 6.5" /></svg>
+  <span class="visually-hidden">{t('a11y.open')}</span>
+</button>
+
+<dialog id="a11y-panel" class="a11y" aria-labelledby="a11y-title">
+  <form method="dialog" class="inner">
+    <div class="top">
+      <h2 id="a11y-title">{t('a11y.title')}</h2>
+      <button class="close" value="close" aria-label={t('a11y.close')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="group">
+      <h3>{t('a11y.profiles')}</h3>
+      <div class="profiles">
+        {profiles.map(([id, label]) => <button type="button" data-profile={id}>{label}</button>)}
+      </div>
+      <p class="hint profile-status" aria-live="polite" data-done={t('a11y.profile.done')}></p>
+    </div>
+
+    <div class="group">
+      <h3>{t('a11y.group.text')}</h3>
+      <div class="field">
+        <label for="a11y-scale">{t('a11y.text')}</label>
+        <div class="size-row">
+          <input id="a11y-scale" type="range" name="scale" min="0" max={TEXT_SCALES.length - 1} step="1" value="0" />
+          <output for="a11y-scale">100%</output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="a11y-font">{t('a11y.font')}</label>
+        <select id="a11y-font" name="font">
+          <option value="">{t('a11y.font.default')}</option>
+          <option value="atkinson">{t('a11y.font.atkinson')}</option>
+          <option value="opendyslexic">{t('a11y.font.opendyslexic')}</option>
+        </select>
+      </div>
+      <div class="switches">
+        {textSwitches.map(({ key, label }) => (
+          <label class="switch"><span>{label}</span><input type="checkbox" role="switch" name={key} /></label>
+        ))}
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>{t('a11y.group.colors')}</h3>
+      <div class="field">
+        <label for="a11y-cvd">{t('a11y.cvd')}</label>
+        <select id="a11y-cvd" name="cvd" aria-describedby="a11y-cvd-hint">
+          <option value="">{t('a11y.cvd.none')}</option>
+          {cvdOptions.map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+        <p id="a11y-cvd-hint" class="hint">{t('a11y.cvd.hint')}</p>
+      </div>
+      <div class="switches">
+        <label class="switch"><span>{t('a11y.contrast')}</span><input type="checkbox" role="switch" name="hc" /></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>{t('a11y.group.motion')}</h3>
+      <div class="switches">
+        {motionSwitches.map(({ key, label }) => (
+          <label class="switch"><span>{label}</span><input type="checkbox" role="switch" name={key} /></label>
+        ))}
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>{t('a11y.group.listen')}</h3>
+      <div class="field tts-field">
+        <button type="button" class="tts-start" aria-describedby="a11y-tts-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+          {t('a11y.tts')}
+        </button>
+        <p id="a11y-tts-hint" class="hint" data-unsupported={t('a11y.tts.unsupported')}>{t('a11y.tts.hint')}</p>
+      </div>
+      <div class="field libras">
+        <label class="switch">
+          <span>{t('a11y.libras')}</span>
+          <input type="checkbox" role="switch" name="libras" aria-describedby="a11y-libras-hint" />
+        </label>
+        <p id="a11y-libras-hint" class="hint">{t('a11y.libras.hint')}</p>
+        <p class="hint status" aria-live="polite"
+          data-loading={t('a11y.libras.loading')} data-ready={t('a11y.libras.ready')} data-error={t('a11y.libras.error')}></p>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <button type="button" class="reset">{t('a11y.reset')}</button>
+      <p>{t('a11y.saved')}</p>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  .a11y-open {
+    position: fixed;
+    left: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 40;
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    background: var(--sky-deep);
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(5, 7, 15, 0.35);
+  }
+  .a11y-open svg, .close svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .a11y-open circle { fill: currentColor; stroke: none; }
+
+  .a11y {
+    margin: auto auto 5rem 1rem;
+    width: min(22rem, calc(100% - 2rem));
+    padding: 0;
+    border: 1px solid var(--horizon);
+    border-radius: 16px;
+    background: var(--sky-deep);
+    color: var(--text);
+  }
+  .a11y::backdrop { background: rgba(5, 7, 15, 0.45); }
+  .inner { padding: 1.3rem; display: grid; gap: 1.2rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top h2 { font-size: var(--step-1); }
+  .close { background: none; border: 0; color: var(--text); cursor: pointer; padding: 0.3rem; border-radius: 8px; }
+
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; margin-bottom: 0.6rem; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--horizon); border-radius: 10px; overflow: hidden; }
+  .seg label { position: relative; text-align: center; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg span { display: block; padding: 0.6rem 0.2rem; font-size: var(--step--1); }
+  .seg label + label span { border-left: 1px solid var(--horizon); }
+  .seg input:checked + span { background: var(--gold); color: var(--on-gold); font-weight: 600; }
+  .seg input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: -3px; }
+
+  .switches { display: grid; }
+  .switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--horizon); cursor: pointer; }
+  .switch input {
+    appearance: none;
+    width: 2.6rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--horizon);
+    position: relative;
+    cursor: pointer;
+    flex: none;
+    margin: 0;
+    transition: background-color 0.2s;
+  }
+  .switch input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 0.2s;
+  }
+  .switch input:checked { background: var(--gold); }
+  .switch input:checked::after { transform: translateX(1.1rem); background: var(--on-gold); }
+
+  .field { display: grid; gap: 0.45rem; }
+  .field > label { font-weight: 600; }
+  select {
+    font: inherit;
+    font-size: var(--step--1);
+    color: var(--text);
+    background: var(--sky);
+    border: 1px solid var(--horizon);
+    border-radius: 10px;
+    padding: 0.6rem 0.7rem;
+    width: 100%;
+  }
+  select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: var(--step--1); }
+  .hint.status:empty { display: none; }
+  .hint.status { color: var(--text); }
+  .libras .switch { border-top: 1px solid var(--horizon); }
+  .tts-field { border-top: 1px solid var(--horizon); padding-top: 0.9rem; }
+  .tts-start {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--gold);
+    background: none;
+    color: var(--gold);
+    cursor: pointer;
+  }
+  .tts-start svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tts-start:disabled { opacity: 0.5; cursor: not-allowed; }
+  .inner { max-height: calc(100dvh - 7rem); overflow-y: auto; }
+  .switches { display: grid; }
+  .bottom { display: grid; gap: 0.5rem; }
+  .reset { justify-self: start; background: none; border: 1px solid var(--horizon); color: var(--text); padding: 0.5rem 0.9rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: var(--step--1); }
+  .reset:hover { border-color: var(--gold); }
+  .bottom p { color: var(--muted); font-size: var(--step--1); }
+  .group { display: grid; gap: 0.6rem; border-top: 1px solid var(--horizon); padding-top: 0.9rem; }
+  .group > h3 { font-size: var(--step--1); font-family: var(--font-body); color: var(--muted); font-weight: 600; letter-spacing: 0.02em; margin: 0; }
+  .group .switch:first-of-type { border-top: 0; }
+  .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .profiles button {
+    font: inherit; font-size: var(--step--1); font-weight: 600; text-align: left;
+    min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 10px;
+    border: 1px solid var(--horizon); background: var(--sky); color: var(--text); cursor: pointer;
+  }
+  .profiles button:hover { border-color: var(--gold); }
+  .size-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; }
+  input[type='range'] { width: 100%; accent-color: var(--gold); min-height: 2.75rem; }
+  output { font-family: var(--font-mono); font-size: var(--step--1); min-width: 4ch; text-align: right; }
+  .profile-status:empty { display: none; }
+</style>
+
+
+<script>
+  import { readPrefs, savePrefs, scaleIndex, fontChoice, contrastOn, motionAllowed, PROFILES, TEXT_SCALES, type Prefs } from '../scripts/prefs';
+  import { vlibrasState } from '../scripts/vlibras';
+
+  const dialog = document.getElementById('a11y-panel') as HTMLDialogElement;
+  const openBtn = document.querySelector<HTMLButtonElement>('.a11y-open')!;
+  const form = dialog.querySelector('form')!;
+  const scale = form.querySelector<HTMLInputElement>('input[name=scale]')!;
+  const scaleOut = form.querySelector('output')!;
+  const SWITCHES = ['spacing', 'measure', 'links', 'motion', 'deco', 'reader', 'guide', 'cursor', 'libras'] as const;
+
+  function showScale(i: number) {
+    const v = `${TEXT_SCALES[i]}%`;
+    scaleOut.textContent = v;
+    scale.setAttribute('aria-valuetext', v);
+  }
+
+  function sync() {
+    const p = readPrefs();
+    scale.value = String(scaleIndex(p));
+    showScale(scaleIndex(p));
+    form.querySelector<HTMLSelectElement>('select[name=font]')!.value = fontChoice(p);
+    form.querySelector<HTMLSelectElement>('select[name=cvd]')!.value = p.cvd || '';
+    form.querySelector<HTMLInputElement>('input[name=hc]')!.checked = contrastOn(p);
+    SWITCHES.forEach((k) => {
+      const box = form.querySelector<HTMLInputElement>(`input[name=${k}]`)!;
+      box.checked = k === 'motion' ? !motionAllowed() : !!p[k];
+    });
+    showLibras(vlibrasState());
+  }
+
+  const status = form.querySelector<HTMLElement>('.libras .status')!;
+  function showLibras(state: string) {
+    status.textContent = state === 'off' ? '' : status.dataset[state] || '';
+  }
+  window.addEventListener('vlibras-state', (e) => showLibras((e as CustomEvent<string>).detail));
+
+  openBtn.addEventListener('click', () => {
+    sync();
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', () => openBtn.focus());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  scale.addEventListener('input', () => showScale(Number(scale.value)));
+  form.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    const p: Prefs = readPrefs();
+    delete p.text;
+    if (input.name === 'scale') p.scale = Number(input.value);
+    else if (input.name === 'cvd') p.cvd = (input.value || undefined) as Prefs['cvd'];
+    else if (input.name === 'font') p.font = (input.value || undefined) as Prefs['font'];
+    else if (input.name) (p as Record<string, unknown>)[input.name] = input.checked;
+    savePrefs(p);
+  });
+
+  const profileStatus = form.querySelector<HTMLElement>('.profile-status')!;
+  form.querySelectorAll<HTMLButtonElement>('[data-profile]').forEach((b) => {
+    b.addEventListener('click', () => {
+      savePrefs({ ...readPrefs(), ...PROFILES[b.dataset.profile!] });
+      sync();
+      profileStatus.textContent = `${profileStatus.dataset.done} ${b.textContent}`;
+    });
+  });
+
+  const ttsBtn = form.querySelector<HTMLButtonElement>('.tts-start')!;
+  if (!('speechSynthesis' in window)) {
+    ttsBtn.disabled = true;
+    const hint = form.querySelector<HTMLElement>('#a11y-tts-hint')!;
+    hint.textContent = hint.dataset.unsupported!;
+  }
+  // Guarda o texto selecionado antes de abrir o painel, porque abrir o painel pode desfazer a seleção.
+  let savedSelection: Range | null = null;
+  openBtn.addEventListener('pointerdown', () => {
+    const sel = window.getSelection();
+    savedSelection = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
+  });
+  ttsBtn.addEventListener('click', () => {
+    dialog.close();
+    if (savedSelection) {
+      const sel = window.getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(savedSelection);
+    }
+    window.dispatchEvent(new CustomEvent('read-aloud'));
+    savedSelection = null;
+  });
+
+  form.querySelector('.reset')!.addEventListener('click', () => {
+    const { theme } = readPrefs();
+    savePrefs(theme ? { theme } : {});
+    profileStatus.textContent = '';
+    sync();
+  });
+  // Outros lugares (como o menu Ctrl+K) podem abrir o painel.
+  window.addEventListener('open-a11y', () => openBtn.click());
+</script>

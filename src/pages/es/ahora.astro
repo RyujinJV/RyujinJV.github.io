@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import NowPage from '../../components/NowPage.astro';
+import { routes } from '../../i18n/ui';
+---
+<Base lang="es" title={"Ahora · ryujin.dev"} description={"Lo que João Victor Pires está estudiando, construyendo y buscando ahora."} paths={routes.agora} og="agora" crumb={"Ahora"}>
+  <NowPage lang="es" />
+</Base>

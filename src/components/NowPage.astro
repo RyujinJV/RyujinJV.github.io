@@ -1,0 +1,70 @@
+---
+// Página "Agora": o que o João está fazendo neste momento. Atualize a data e os itens quando mudar algo.
+import ProsePage from './ProsePage.astro';
+import { homeHref, type Lang } from '../i18n/ui';
+import { proximoEstudo, itemName } from '../data/conhecimentos';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const prox = proximoEstudo();
+const proxNome = prox ? itemName(prox.nome, lang) : '';
+const atualizado = '2026-12-07';
+const fmt = new Intl.DateTimeFormat({ pt: 'pt-BR', en: 'en', es: 'es' }[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const c = {
+  pt: {
+    title: 'Agora',
+    lead: 'O que estou fazendo neste momento da vida.',
+    updated: `Atualizado em ${fmt.format(new Date(atualizado))}.`,
+    itens: [
+      ['Estudando', 'Terminando o 3º ano do Ensino Médio integrado ao Técnico em Desenvolvimento de Sistemas, na Etec de Heliópolis.'],
+      ['Próximo estudo', `${proxNome}, o primeiro item do meu roteiro de DevOps e Cloud.`],
+      ['Construindo', 'Este portfólio, com cuidado especial com acessibilidade e com a documentação de cada decisão.'],
+      ['Procurando', 'Estágio ou programa de aprendiz em tecnologia.'],
+    ],
+    roteiro: 'Ver o roteiro completo',
+    nota: 'Esta é uma página “now”, uma ideia de Derek Sivers: em vez de contar tudo, mostra só o foco atual.',
+  },
+  en: {
+    title: 'Now',
+    lead: 'What I am doing at this point in my life.',
+    updated: `Updated ${fmt.format(new Date(atualizado))}.`,
+    itens: [
+      ['Studying', 'Finishing the final year of high school integrated with a technical course in Systems Development, at Etec de Heliópolis.'],
+      ['Next topic', `${proxNome}, the first item in my DevOps and Cloud study plan.`],
+      ['Building', 'This portfolio, with special care for accessibility and for documenting every decision.'],
+      ['Looking for', 'An internship or apprenticeship in tech.'],
+    ],
+    roteiro: 'See the full study plan',
+    nota: 'This is a “now” page, an idea by Derek Sivers: instead of telling everything, it shows only the current focus.',
+  },
+  es: {
+    title: 'Ahora',
+    lead: 'Lo que estoy haciendo en este momento de mi vida.',
+    updated: `Actualizado el ${fmt.format(new Date(atualizado))}.`,
+    itens: [
+      ['Estudiando', 'Terminando el último año de la secundaria integrada al Técnico en Desarrollo de Sistemas, en la Etec de Heliópolis.'],
+      ['Próximo tema', `${proxNome}, el primer punto de mi plan de estudio de DevOps y Cloud.`],
+      ['Construyendo', 'Este portafolio, con especial cuidado en la accesibilidad y en documentar cada decisión.'],
+      ['Buscando', 'Una pasantía o un programa de aprendiz en tecnología.'],
+    ],
+    roteiro: 'Ver el plan de estudio completo',
+    nota: 'Esta es una página “now”, una idea de Derek Sivers: en lugar de contarlo todo, muestra solo el enfoque actual.',
+  },
+}[lang];
+---
+<ProsePage lang={lang} title={c.title} lead={c.lead} updated={c.updated}>
+  <dl class="now">
+    {c.itens.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+  </dl>
+  <p><a href={`${homeHref(lang)}#conhecimentos`}>{c.roteiro}</a></p>
+  <p class="nota">{c.nota} <a href="https://nownownow.com/about" rel="noopener">nownownow.com</a></p>
+</ProsePage>
+
+<style>
+  .now { margin: 1rem 0 0; display: grid; gap: 0; max-width: 46rem; }
+  .now div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--horizon); }
+  .now div:last-child { border-bottom: 1px solid var(--horizon); }
+  .now dt { color: var(--gold); font-weight: 600; }
+  .now dd { margin: 0; font-size: var(--step-0); }
+  .nota { color: var(--muted); font-size: var(--step--1); max-width: 60ch; }
+  @media (max-width: 560px) { .now div { grid-template-columns: 1fr; gap: 0.2rem; } }
+</style>

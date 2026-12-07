@@ -1,0 +1,34 @@
+# Procura links quebrados no site gerado. Roda toda segunda-feira e a cada pull request.
+name: Links
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Verificar links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --root-dir ${{ github.workspace }}/dist
+            --exclude-path dist/sw.js
+            --exclude 'linkedin\.com'
+            --exclude 'vlibras\.gov\.br'
+            --max-retries 3
+            'dist/**/*.html'
+          fail: true

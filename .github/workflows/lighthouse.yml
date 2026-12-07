@@ -1,0 +1,31 @@
+# Nota automática de qualidade (Lighthouse) a cada mudança.
+# Só roda depois que o código estiver num repositório do GitHub; não publica nada.
+name: Lighthouse
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Medir com Lighthouse
+        run: npx --yes @lhci/cli@0 autorun
+      - name: Guardar o relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci

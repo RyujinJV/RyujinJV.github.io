@@ -1,0 +1,35 @@
+---
+// Roda antes da página aparecer, para aplicar tema e acessibilidade sem "piscar".
+// É a mesma lógica de src/scripts/prefs.ts, escrita em JS puro.
+---
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem('ryujin-prefs') || '{}'); } catch (e) {}
+    var theme = p.theme;
+    if (!theme) {
+      var h = 0;
+      try { h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(new Date())); } catch (e) {}
+      theme = h >= 6 && h < 18 ? 'light' : 'dark';
+    }
+    d.dataset.theme = theme;
+    var scales = [100, 112.5, 125, 137.5, 162.5, 200];
+    var i = typeof p.scale === 'number' ? p.scale : p.text === 'xlarge' ? 3 : p.text === 'large' ? 1 : 0;
+    d.style.fontSize = scales[Math.min(5, Math.max(0, i))] + '%';
+    var hc = typeof p.hc === 'boolean' ? p.hc : window.matchMedia && matchMedia('(prefers-contrast: more)').matches;
+    d.classList.toggle('hc', !!hc);
+    d.classList.toggle('no-motion', !!p.motion);
+    var f = p.font === true ? 'atkinson' : p.font || '';
+    d.classList.toggle('easy-font', f === 'atkinson');
+    d.classList.toggle('dys-font', f === 'opendyslexic');
+    d.classList.toggle('ul-links', !!p.links);
+    d.classList.toggle('wide-text', !!p.spacing);
+    d.classList.toggle('reading-guide', !!p.guide);
+    d.classList.toggle('big-cursor', !!p.cursor);
+    d.classList.toggle('narrow-text', !!p.measure);
+    d.classList.toggle('reader', !!p.reader);
+    d.classList.toggle('no-deco', !!p.deco || !!p.reader);
+    if (typeof p.cvd === 'string' && /^[a-z]+$/.test(p.cvd)) d.dataset.cvd = p.cvd;
+  })();
+</script>

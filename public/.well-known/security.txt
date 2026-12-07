@@ -1,0 +1,5 @@
+# Achou um problema de segurança neste site? Me avise por e-mail, por favor.
+Contact: mailto:jomu09092008@gmail.com
+Expires: 2027-12-07T00:00:00.000Z
+Preferred-Languages: pt, en, es
+Canonical: https://ryujinjv.github.io/.well-known/security.txt

@@ -1,0 +1,16 @@
+---
+// Gera uma página para cada projeto publicado que tenha "pagina". Sem projetos, não gera nada.
+import Base from '../../layouts/Base.astro';
+import ProjectCase from '../../components/ProjectCase.astro';
+import { publicados, type Projeto } from '../../data/projetos';
+import { tx } from '../../i18n/ui';
+export function getStaticPaths() {
+  return publicados.filter((p) => p.pagina).map((p) => ({ params: { slug: p.pagina!.slug }, props: { projeto: p } }));
+}
+const { projeto } = Astro.props as { projeto: Projeto };
+const slug = projeto.pagina!.slug;
+const paths = { pt: `/projetos/${slug}/`, en: `/en/projects/${slug}/`, es: `/es/proyectos/${slug}/` };
+---
+<Base lang="pt" title={`${projeto.nome} · ryujin.dev`} description={tx(projeto, 'pt')} paths={paths} og="projetos" crumb={projeto.nome}>
+  <ProjectCase lang="pt" projeto={projeto} />
+</Base>

@@ -1,0 +1,54 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<section id="contato" class="section" aria-labelledby="contato-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="contato-title">{t('contato.title')}</h2>
+      <p>{t('contato.text')}</p>
+    </div>
+    <div class="mail">
+      <a class="address" href={`mailto:${perfil.email}`}>{perfil.email}</a>
+      <button class="btn btn-line copy-email" type="button" data-email={perfil.email} data-done={t('contato.copied')}>
+        {t('contato.copy')}
+      </button>
+      <span class="visually-hidden" role="status" aria-live="polite"></span>
+    </div>
+    <ul class="social">
+      <li><a href={perfil.linkedin} rel="me noopener">LinkedIn</a></li>
+      <li><a href={perfil.github} rel="me noopener">GitHub</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .address {
+    font: 600 var(--step-2) / 1.2 var(--font-display);
+    color: var(--gold);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .address:hover { text-decoration: underline; }
+  .social { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; gap: 1.5rem; }
+  .social a { color: var(--text); font-weight: 500; }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>(".copy-email");
+  const live = btn?.parentElement?.querySelector('[role=status]');
+  btn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.email!);
+      const original = btn.textContent;
+      btn.textContent = btn.dataset.done!;
+      if (live) live.textContent = btn.dataset.done!;
+      setTimeout(() => (btn.textContent = original), 2200);
+    } catch {
+      window.location.href = `mailto:${btn.dataset.email}`;
+    }
+  });
+</script>

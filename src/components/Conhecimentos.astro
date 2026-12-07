@@ -1,0 +1,106 @@
+---
+import { useT, tx, type Lang } from '../i18n/ui';
+import Term from './Term.astro';
+import { praticado, aprendendo, roteiro, itemName } from '../data/conhecimentos';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const statusKey = { nao: 'roteiro.status.nao', estudando: 'roteiro.status.estudando', concluido: 'roteiro.status.concluido' } as const;
+const grupos = [
+  { id: 'praticado', titulo: t('conhecimentos.praticado'), itens: praticado },
+  { id: 'aprendendo', titulo: t('conhecimentos.aprendendo'), itens: aprendendo },
+];
+---
+<section id="conhecimentos" class="section" aria-labelledby="conhecimentos-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="conhecimentos-title">{t('conhecimentos.title')}</h2>
+      <p>{t('conhecimentos.intro')}</p>
+    </div>
+    <div class="groups">
+      {grupos.map((g) => (
+        <div class={`group g-${g.id}`}>
+          <h3>{g.titulo}</h3>
+          <dl>
+            {g.itens.map((i) => (
+              <div>
+                <dt>{itemName(i.nome, lang)}</dt>
+                <dd>{tx(i, lang)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+    <div class="roadmap">
+      <h3>{t('conhecimentos.proximos')}</h3>
+      <p class="roadmap-intro">{t('conhecimentos.roteiro.intro')}</p>
+      <ol class="phases">
+        {roteiro.map((f) => {
+          const feitos = f.itens.filter((i) => i.status === 'concluido').length;
+          return (
+            <li class="phase">
+              <h4>{tx(f, lang)}</h4>
+              <p class="progress">
+                <span class="bar" aria-hidden="true"><span style={`width:${(feitos / f.itens.length) * 100}%`}></span></span>
+                <span>{t('roteiro.progress', { d: feitos, n: f.itens.length })}</span>
+              </p>
+              <ul>
+                {f.itens.map((i) => (
+                  <li class={`st-${i.status}`}>
+                    <span class="name">{i.termo ? <Term lang={lang} id={i.termo} label={itemName(i.nome, lang)} /> : itemName(i.nome, lang)}</span>
+                    <span class="st">{t(statusKey[i.status])}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+  .group h3 {
+    font-size: var(--step-0);
+    font-family: var(--font-body);
+    font-weight: 600;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 2px solid var(--gold);
+  }
+  .g-aprendendo h3 { border-color: var(--nebula); }
+  .roadmap { margin-top: 3.5rem; }
+  .roadmap h3 {
+    font-size: var(--step-0);
+    font-family: var(--font-body);
+    font-weight: 600;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 2px dashed var(--muted);
+  }
+  .roadmap-intro { color: var(--muted); max-width: 60ch; margin-bottom: 1.5rem; }
+  .phases { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; counter-reset: fase; }
+  .phase { counter-increment: fase; }
+  .phase h4 { font-size: var(--step-0); font-family: var(--font-body); font-weight: 600; margin-bottom: 0.5rem; }
+  .phase h4::before { content: counter(fase) '. '; color: var(--gold); }
+  .phase ul { list-style: none; padding: 0; margin: 0; }
+  .phase ul li { padding: 0.45rem 0; border-bottom: 1px solid var(--horizon); color: var(--muted); font-size: var(--step--1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 0.6rem; }
+  .phase .name { color: var(--text); }
+  .st { font-size: 0.85em; color: var(--muted); }
+  .st-estudando .st { color: var(--gold); }
+  .st-concluido .st { color: var(--gold); font-weight: 600; }
+  .st-concluido .st::before { content: '✓ '; }
+  .progress { display: grid; gap: 0.35rem; font-size: var(--step--1); color: var(--muted); margin-bottom: 0.4rem; }
+  .bar { display: block; height: 6px; border-radius: 99px; background: var(--horizon); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--gold); }
+  @media (max-width: 1000px) { .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .phases { grid-template-columns: 1fr; } }
+  dl { margin: 0; }
+  dl div { padding: 0.7rem 0; border-bottom: 1px solid var(--horizon); }
+  dt { font-weight: 600; color: var(--text); }
+  dd { margin: 0.15rem 0 0; color: var(--muted); font-size: var(--step--1); }
+  @media (max-width: 860px) { .groups { grid-template-columns: 1fr; } }
+</style>

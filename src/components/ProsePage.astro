@@ -1,0 +1,24 @@
+---
+// Moldura simples das páginas de texto: trilha "Início / Página", título e introdução.
+import { homeHref, useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; title: string; lead?: string; updated?: string }
+const { lang, title, lead, updated } = Astro.props;
+const t = useT(lang);
+---
+<article class="wrap prose-page">
+  <p class="crumb"><a href={homeHref(lang)}>{t('nav.inicio')}</a> / {title}</p>
+  <h1>{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+  {updated && <p class="updated">{updated}</p>}
+  <slot />
+</article>
+
+<style>
+  .prose-page { padding-block: 3.5rem 6rem; display: grid; gap: 1.4rem; }
+  .crumb { color: var(--muted); }
+  h1 { font-size: clamp(2.4rem, 1.8rem + 2.6vw, 4rem); color: var(--gold); line-height: 1.05; }
+  .lead { font-size: var(--step-1); line-height: 1.5; max-width: 40ch; }
+  .updated { color: var(--muted); font-size: var(--step--1); }
+  .prose-page :global(section) { padding-top: 2rem; display: grid; gap: 0.9rem; }
+  .prose-page :global(section h2) { font-size: var(--step-2); }
+</style>

@@ -1,0 +1,72 @@
+---
+import { useT, tx, type Lang } from '../i18n/ui';
+import GithubActivity from './GithubActivity.astro';
+import { publicados, proximos } from '../data/projetos';
+import { perfil } from '../data/perfil';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const caseHref = (slug: string) => ({ pt: `/projetos/${slug}/`, en: `/en/projects/${slug}/`, es: `/es/proyectos/${slug}/` })[lang];
+const statusKey = { planejado: 'projetos.status.planejado', andamento: 'projetos.status.andamento', concluido: 'projetos.status.concluido' } as const;
+---
+<section id="projetos" class="section" aria-labelledby="projetos-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="projetos-title">{t('projetos.title')}</h2>
+      <p>{t('projetos.intro')}</p>
+    </div>
+
+    {publicados.length === 0 ? (
+      <p class="empty">
+        {t('projetos.empty')} <a href={perfil.github} rel="me noopener">github.com/RyujinJV</a>
+      </p>
+    ) : (
+      <ul class="list">
+        {publicados.map((p) => (
+          <li class="item">
+            <h3>{p.nome}</h3>
+            <span class={`status s-${p.status}`}>{t(statusKey[p.status])}</span>
+            <p>{tx(p, lang)}</p>
+            {p.tecnologias && <p class="tech">{p.tecnologias.join(', ')}</p>}
+            <p class="links">
+              {p.pagina && <a href={caseHref(p.pagina.slug)}>{t('projetos.caso')}<span class="visually-hidden">: {p.nome}</span></a>}
+              {p.repo && <a href={p.repo} rel="noopener">GitHub<span class="visually-hidden">: {p.nome}</span></a>}
+              {p.demo && <a href={p.demo} rel="noopener">{t('projetos.demo')}<span class="visually-hidden">: {p.nome}</span></a>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <h3 class="next-title">{t('projetos.next')}</h3>
+    <ol class="list next">
+      {proximos.map((p) => (
+        <li class="item">
+          <div class="row">
+            <h4>{p.nome}</h4>
+            <span class={`status s-${p.status}`}>{t(statusKey[p.status])}</span>
+          </div>
+          <p>{tx(p, lang)}</p>
+        </li>
+      ))}
+    </ol>
+
+    <GithubActivity lang={lang} />
+  </div>
+</section>
+
+<style>
+  .empty {
+    border-left: 2px solid var(--gold);
+    padding: 0.4rem 0 0.4rem 1.2rem;
+    color: var(--text);
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+  .next-title { margin-top: 3.5rem; margin-bottom: 1rem; color: var(--muted); font-size: var(--step-0); font-family: var(--font-body); font-weight: 600; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .item { padding: 1.3rem 0; border-top: 1px solid var(--horizon); display: grid; gap: 0.4rem; }
+  .item:last-child { border-bottom: 1px solid var(--horizon); }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+  h4 { font: 600 var(--step-1) / 1.25 var(--font-display); margin: 0; }
+  .item p { color: var(--muted); }
+</style>

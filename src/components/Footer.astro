@@ -1,0 +1,53 @@
+---
+import { useT, routes, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+import { cvVisivel } from '../data/flags';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const year = new Date().getFullYear();
+const mais = [
+  [routes.agora[lang], t('footer.agora')],
+  [routes.trabalho[lang], t('footer.trabalho')],
+  ...(cvVisivel ? [[routes.cv[lang], t('footer.cv')]] : []),
+  [routes.links[lang], t('footer.links')],
+  [routes.mudancas[lang], t('footer.mudancas')],
+  [routes.marca[lang], t('footer.brand')],
+  [routes.a11y[lang], t('footer.a11y')],
+];
+---
+<footer class="site-footer" id="rodape">
+  <svg class="tail" viewBox="0 0 400 120" aria-hidden="true" focusable="false">
+    <path d="M200 0 C 200 40, 150 50, 160 80 C 168 104, 210 104, 222 86 C 232 70, 214 60, 204 70 C 226 64, 230 92, 206 100 C 250 98, 262 60, 236 44 C 270 58, 286 100, 250 118 C 300 104, 300 50, 262 28" />
+  </svg>
+  <div class="wrap foot">
+    <p class="brand"><span>RYUJIN</span><span class="tld">.dev</span></p>
+    <p class="purpose">{t('footer.purpose')}</p>
+    <ul aria-label="GitHub, LinkedIn">
+      <li><a href={perfil.github} rel="me noopener">GitHub</a></li>
+      <li><a href={perfil.linkedin} rel="me noopener">LinkedIn</a></li>
+    </ul>
+    <nav class="more" aria-label={t('footer.more')}>
+      <ul>
+        {mais.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </nav>
+    <p class="copy">© {year} João Victor Pires</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #f5f3ee; padding-bottom: 2.5rem; position: relative; }
+  :global(:root[data-theme='light']) .site-footer { color: #f6f1e8; }
+  .tail { width: 220px; height: auto; margin: 0 auto; transform: translateY(-1px); }
+  .tail path { fill: none; stroke: #e3b55a; stroke-width: 2.5; stroke-linecap: round; }
+  .foot { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem 2rem; align-items: baseline; padding-top: 1.5rem; }
+  .brand { font: 600 1.1rem/1 var(--font-display); letter-spacing: 0.06em; color: #e3b55a; }
+  .tld { font: 500 0.8rem/1 var(--font-mono); color: #a9b3cf; letter-spacing: 0; }
+  .purpose { color: #a9b3cf; font-size: var(--step--1); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; }
+  .more { grid-column: 1 / -1; border-top: 1px solid rgba(169, 179, 207, 0.25); padding-top: 1rem; margin-top: 0.4rem; }
+  a { color: #e3b55a; }
+  .copy { grid-column: 1 / -1; color: #a9b3cf; font-size: var(--step--1); }
+  @media (max-width: 760px) { .foot { grid-template-columns: 1fr; } }
+</style>

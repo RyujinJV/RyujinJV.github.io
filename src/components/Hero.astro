@@ -1,0 +1,108 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+import ConstellationSvg from './ConstellationSvg.astro';
+import Term from './Term.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+// O cargo tem termos entre colchetes, que viram explicações do glossário.
+const roleParts = t('hero.role').split(/\[(.+?)\]/);
+---
+<section id="inicio" class="hero" aria-labelledby="hero-name">
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <h1 id="hero-name" class="name">{t('hero.name')}</h1>
+      <p class="role">{roleParts.map((part, i) => (i % 2 ? <Term lang={lang} id={part.toLowerCase()} label={part} /> : part))}</p>
+      <p class="tagline">{t('hero.tagline')}</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="#projetos">{t('hero.cta.projects')}</a>
+        <a class="btn btn-line" href={perfil.github} rel="me noopener">{t('hero.cta.github')}</a>
+      </div>
+    </div>
+    <div class="sky-dragon">
+      <img class="ghost-dragon dark-only" src="/brand/simbolo-ouro.svg" alt="" aria-hidden="true" />
+      <img class="ghost-dragon light-only" src="/brand/simbolo-ouro-escuro.svg" alt="" aria-hidden="true" />
+      <ConstellationSvg />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: calc(100svh - 4rem);
+    display: grid;
+    align-items: center;
+    padding-block: 3rem 5rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+  }
+  .name {
+    font-size: var(--step-4);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.02;
+    color: var(--gold);
+    text-wrap: balance;
+  }
+  .role {
+    margin-top: 1.4rem;
+    font-size: var(--step-1);
+    color: var(--text);
+    max-width: 30ch;
+    line-height: 1.4;
+  }
+  .tagline {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    max-width: 36ch;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2.2rem; }
+
+  .sky-dragon { position: relative; }
+  .ghost-dragon {
+    position: absolute;
+    inset: 0;
+    width: 102%;
+    height: auto;
+    opacity: 0.16;
+    animation: rise 2.4s ease-out 1.6s both;
+  }
+  .light-only { display: none; }
+  :global(:root[data-theme='light']) .dark-only { display: none; }
+  :global(:root[data-theme='light']) .light-only { display: block; }
+  @keyframes rise { from { opacity: 0; } to { opacity: 0.16; } }
+  .sky-dragon :global(.constellation) { position: relative; width: 100%; height: auto; overflow: visible; }
+  .sky-dragon :global(.cl) {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 0.8;
+    stroke-opacity: 0.75;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: trace 1.6s cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation-delay: calc(0.5s + var(--i) * 0.12s);
+  }
+  .sky-dragon :global(.cs) {
+    fill: var(--text);
+    animation: appear 0.6s ease-out both;
+    animation-delay: calc(var(--i) * 0.025s);
+    filter: drop-shadow(0 0 2px var(--gold));
+  }
+  :global(:root[data-theme='light']) .sky-dragon :global(.cs) { fill: var(--nebula); filter: none; }
+  @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes appear { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+  .sky-dragon :global(.cs) { transform-box: fill-box; transform-origin: center; }
+
+  @media (max-width: 860px) {
+    .hero { min-height: auto; padding-block: 2.5rem 3rem; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .sky-dragon { order: -1; width: min(70%, 300px); margin-left: auto; margin-bottom: -1rem; }
+  }
+</style>

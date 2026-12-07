@@ -1,0 +1,102 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import { useT, routes, type Lang } from '../i18n/ui';
+import foto from '../assets/joao.jpg';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+// Foto em AVIF e WebP, em vários tamanhos: o navegador baixa só o que precisa.
+const grande = await getImage({ src: foto, width: 800, format: 'webp' });
+---
+<section id="sobre" class="section" aria-labelledby="sobre-title">
+  <div class="wrap sobre">
+    <div class="text">
+      <h2 id="sobre-title">{t('sobre.title')}</h2>
+      <div class="versions" data-mode="full">
+        <div class="v-full">
+          <p>{t('sobre.p1')}</p>
+          <p>{t('sobre.p2')}</p>
+        </div>
+        <div class="v-simple">
+          <p>{t('sobre.simple.p1')}</p>
+          <p>{t('sobre.simple.p2')}</p>
+        </div>
+      </div>
+      <p class="tools">
+        <button type="button" class="simple-toggle" data-on="false" data-show={t('sobre.simple.show')} data-hide={t('sobre.simple.hide')}>{t('sobre.simple.show')}</button>
+        <a href={routes.trabalho[lang]}>{t('sobre.trabalho')}</a>
+      </p>
+      <p class="place">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        {t('sobre.location')}
+      </p>
+    </div>
+    <figure class="photo">
+      <button type="button" class="zoomable" data-full={grande.src} data-alt={t('sobre.photoAlt')} aria-label={`${t('zoom.open')}: ${t('sobre.photoAlt')}`}>
+        <Picture src={foto} formats={['avif', 'webp']} widths={[160, 320, 480, 640]} sizes="(max-width: 760px) 160px, 300px" alt={t('sobre.photoAlt')} loading="lazy" decoding="async" />
+      </button>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .text { display: grid; gap: 1.2rem; }
+  .text h2 { margin-bottom: 0.4rem; }
+  .versions > div { display: grid; gap: 1.2rem; }
+  .versions[data-mode='full'] .v-simple,
+  .versions[data-mode='simple'] .v-full { display: none; }
+  .v-simple p { font-size: 1.08em; line-height: 1.75; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; }
+  .simple-toggle {
+    font: 500 var(--step--1) / 1 var(--font-body);
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--horizon);
+    border-radius: 999px;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .simple-toggle:hover, .simple-toggle[data-on='true'] { border-color: var(--gold); color: var(--gold); }
+  .tools a { font-size: var(--step--1); }
+  .place { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: var(--step--1); }
+  .place svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--gold); stroke-width: 1.7; }
+  .photo { margin: 0; position: relative; justify-self: center; width: min(100%, 300px); }
+  .zoomable { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 50%; }
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid var(--gold);
+    padding: 6px;
+    background: var(--sky-deep);
+  }
+  @media (max-width: 760px) {
+    .sobre { grid-template-columns: 1fr; }
+    .photo { order: -1; justify-self: start; width: 160px; }
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.versions');
+  const btn = document.querySelector<HTMLButtonElement>('.simple-toggle');
+  const KEY = 'ryujin-simple';
+  function set(simple: boolean) {
+    if (!box || !btn) return;
+    box.dataset.mode = simple ? 'simple' : 'full';
+    btn.dataset.on = String(simple);
+    btn.textContent = simple ? btn.dataset.hide! : btn.dataset.show!;
+    try { localStorage.setItem(KEY, simple ? '1' : '0'); } catch {}
+  }
+  try { if (localStorage.getItem(KEY) === '1') set(true); } catch {}
+  btn?.addEventListener('click', () => set(box?.dataset.mode !== 'simple'));
+</script>

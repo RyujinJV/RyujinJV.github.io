@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import AccessibilityPage from '../../components/AccessibilityPage.astro';
+import { routes } from '../../i18n/ui';
+---
+<Base lang="en" title={"Accessibility · ryujin.dev"} description={"Accessibility features of ryujin.dev, keyboard shortcuts and how to report a problem."} paths={routes.a11y} og="a11y" crumb={"Accessibility"}>
+  <AccessibilityPage lang="en" />
+</Base>

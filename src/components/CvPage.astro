@@ -1,0 +1,112 @@
+---
+// Currículo público: só informações confirmadas pelo João.
+// Nunca entram: telefone, endereço, notas, faltas, documentos.
+import { useT, tx, htmlLang, homeHref, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+import { cursos } from '../data/cursos';
+import { praticado, aprendendo, roteiro, itemName } from '../data/conhecimentos';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const fmt = new Intl.DateTimeFormat(htmlLang[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const site = new URL(homeHref(lang), Astro.site).href;
+const c = {
+  pt: { h: 'Currículo', objetivoH: 'Objetivo', objetivo: 'Estágio ou programa de aprendiz em tecnologia, com interesse em DevOps, infraestrutura e nuvem.', contatoH: 'Contato', formH: 'Formação', cursosH: 'Cursos complementares', conhH: 'Conhecimentos', prat: 'Já pratiquei', apr: 'Estudando nas aulas', prox: 'Próximos estudos', imprimir: 'Imprimir ou salvar em PDF', pdf: 'Baixar PDF', local: 'Sacomã, São Paulo – SP' },
+  en: { h: 'Résumé', objetivoH: 'Objective', objetivo: 'Internship or apprenticeship in tech, with an interest in DevOps, infrastructure and the cloud.', contatoH: 'Contact', formH: 'Education', cursosH: 'Additional courses', conhH: 'Skills', prat: 'Practiced', apr: 'Learning in class', prox: 'Next up', imprimir: 'Print or save as PDF', pdf: 'Download PDF', local: 'Sacomã, São Paulo, Brazil' },
+  es: { h: 'Currículum', objetivoH: 'Objetivo', objetivo: 'Pasantía o programa de aprendiz en tecnología, con interés en DevOps, infraestructura y la nube.', contatoH: 'Contacto', formH: 'Formación', cursosH: 'Cursos complementarios', conhH: 'Conocimientos', prat: 'Ya practiqué', apr: 'Aprendiendo en clase', prox: 'Próximos estudios', imprimir: 'Imprimir o guardar en PDF', pdf: 'Descargar PDF', local: 'Sacomã, São Paulo, Brasil' },
+}[lang];
+const proximos = roteiro[0].itens.map((i) => itemName(i.nome, lang)).join(', ');
+const pdfFile = `/curriculo-joao-victor-pires-${lang}.pdf`;
+---
+<div class="wrap cv-wrap">
+  <p class="actions no-print">
+    <button type="button" class="btn btn-gold print-btn">{c.imprimir}</button>
+    <a class="btn btn-line" href={pdfFile} download>{c.pdf}</a>
+  </p>
+  <article class="cv">
+    <header>
+      <h1>João Victor Pires</h1>
+      <p class="role">{t('hero.role').replace(/\[|\]/g, '')}</p>
+      <ul class="contact" aria-label={c.contatoH}>
+        <li>{c.local}</li>
+        <li><a href={`mailto:${perfil.email}`}>{perfil.email}</a></li>
+        <li><a href={perfil.linkedin}>linkedin.com/in/jv-joão-victor</a></li>
+        <li><a href={perfil.github}>github.com/RyujinJV</a></li>
+        <li><a href={site}>{site.replace('https://', '').replace(/\/$/, '')}</a></li>
+      </ul>
+    </header>
+
+    <section><h2>{c.objetivoH}</h2><p>{c.objetivo}</p></section>
+
+    <section>
+      <h2>{c.formH}</h2>
+      <div class="entry">
+        <p class="when">{t('formacao.etec.when')}</p>
+        <div>
+          <h3>{t('formacao.etec.title')}</h3>
+          <p class="where">{t('formacao.etec.where')}</p>
+          <p>{t('formacao.etec.text')}</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>{c.cursosH}</h2>
+      <ul class="courses">
+        {cursos.map((k) => <li><strong>{k.nome[lang]}</strong> · {k.instituicao} · {k.horas} h · <time datetime={k.data}>{fmt.format(new Date(k.data))}</time></li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2>{c.conhH}</h2>
+      <dl class="skills">
+        <div><dt>{c.prat}</dt><dd>{praticado.map((i) => itemName(i.nome, lang)).join(', ')}</dd></div>
+        <div><dt>{c.apr}</dt><dd>{aprendendo.map((i) => `${itemName(i.nome, lang)} (${tx(i, lang)})`).join('; ')}</dd></div>
+        <div><dt>{c.prox}</dt><dd>{proximos}</dd></div>
+      </dl>
+    </section>
+  </article>
+</div>
+
+<style>
+  .cv-wrap { padding-block: 2.5rem 5rem; display: grid; gap: 1.5rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .cv {
+    background: #fff;
+    color: #111827;
+    border-radius: 6px;
+    padding: clamp(1.5rem, 5vw, 3.2rem);
+    max-width: 52rem;
+    display: grid;
+    gap: 1.4rem;
+    font-size: 1rem;
+    box-shadow: 0 20px 50px rgba(5, 7, 15, 0.35);
+  }
+  .cv a { color: #6b4e0f; }
+  .cv h1 { font: 600 2.2rem/1.1 var(--font-display); color: #0b1430; letter-spacing: 0.02em; }
+  .cv .role { margin-top: 0.3rem; color: #374151; }
+  .contact { list-style: none; padding: 0; margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.92rem; color: #374151; }
+  .cv section { display: grid; gap: 0.6rem; border-top: 2px solid #8a6414; padding-top: 0.8rem; }
+  .cv h2 { font: 600 1.05rem/1.2 var(--font-display); color: #0b1430; text-transform: none; }
+  .cv h3 { font: 600 1rem/1.3 var(--font-body); color: #111827; }
+  .entry { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+  .when { color: #6b4e0f; font-weight: 600; font-size: 0.92rem; }
+  .where { color: #4b5563; }
+  .courses { padding-left: 1.1rem; margin: 0; display: grid; gap: 0.3rem; font-size: 0.95rem; }
+  .skills { margin: 0; display: grid; gap: 0.5rem; }
+  .skills div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0; color: #374151; }
+  @media (max-width: 600px) { .entry, .skills div { grid-template-columns: 1fr; gap: 0.2rem; } }
+  @media print {
+    .no-print, :global(.site-header), :global(.site-footer) { display: none !important; }
+    .cv-wrap { padding: 0; width: 100%; }
+    .cv { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
+    .cv a::after { content: none !important; }
+  }
+  @page { size: A4; margin: 16mm; }
+</style>
+
+<script>
+  document.querySelector('.print-btn')?.addEventListener('click', () => window.print());
+</script>

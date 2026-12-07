@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+.lighthouseci
+playwright-report/
+test-results/
+*.pdf

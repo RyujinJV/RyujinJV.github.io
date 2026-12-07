@@ -1,0 +1,13 @@
+---
+// O currículo só é gerado quando o João aprovar (CV_PUBLICO) ou numa prévia local (CV_PREVIA=1).
+import Base from '../../layouts/Base.astro';
+import CvPage from '../../components/CvPage.astro';
+import { routes } from '../../i18n/ui';
+import { cvVisivel, CV_PUBLICO } from '../../data/flags';
+export function getStaticPaths() {
+  return cvVisivel ? [{ params: { cv: 'curriculum' } }] : [];
+}
+---
+<Base lang="es" title={"Currículum · João Victor Pires"} description={"Currículum de João Victor Pires, estudiante de Desarrollo de Sistemas."} paths={routes.cv} og="cv" crumb={"Currículum"} noindex={!CV_PUBLICO} rail={false}>
+  <CvPage lang="es" />
+</Base>

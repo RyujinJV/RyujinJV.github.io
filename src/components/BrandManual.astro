@@ -1,0 +1,640 @@
+---
+// Manual de identidade visual do ryujin.dev em PT e EN, com letras maiores
+// que o manual original. Fonte: portfolio/marca/manual.
+import ConstellationSvg from './ConstellationSvg.astro';
+import { homeHref, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const home = homeHref(lang);
+
+const hex = ['#0B1430', '#121D40', '#F5F3EE', '#E3B55A', '#9B87F5', '#05070F'];
+const txt = ['#F5F3EE', '#F5F3EE', '#0B1430', '#0B1430', '#0B1430', '#F5F3EE'];
+const mono = [
+  { sym: '/brand/simbolo-ouro.svg', bg: '#0B1430', fg: '#E3B55A' },
+  { sym: '/brand/simbolo-branco.svg', bg: '#05070F', fg: '#FFFFFF' },
+  { sym: '/brand/simbolo-preto.svg', bg: '#FFFFFF', fg: '#05070F' },
+  { sym: '/brand/simbolo-ouro-escuro.svg', bg: '#FFFFFF', fg: '#8A6414' },
+];
+const icones = [
+  ['/icons/icon-512.png', 'icon-512.png'],
+  ['/icons/icon-192.png', 'icon-192.png'],
+  ['/icons/icon-maskable-512.png', 'icon-maskable-512.png'],
+  ['/icons/apple-touch-icon.png', 'apple-touch-icon.png'],
+];
+
+const content = {
+  pt: {
+    home: 'Início',
+    crumb: 'Identidade visual',
+    h1: 'Manual de identidade visual',
+    lead: 'Como usar a marca ryujin.dev: o dragão do infinito, o nome, as cores e as fontes.',
+    tocLabel: 'Seções do manual',
+    toc: ['Definição da logo', 'Margem e tamanhos', 'Cores', 'Tipografia', 'Logos alternativas', 'Logos monocromáticas', 'Fundos', 'Usos indevidos', 'Usos devidos', 'Ícone do app', 'O dragão no site'],
+    logo: {
+      h2: 'O dragão do infinito',
+      p1: 'A logo tem duas partes: o símbolo (o dragão) e o logotipo (o nome RYUJIN .DEV). Juntas formam a versão principal.',
+      p2: 'O símbolo é um dragão oriental, o Ryūjin das lendas japonesas, desenhado em uma só cor. O corpo se enrola em curvas sem fim: a ideia do dragão do infinito e do ciclo contínuo do DevOps.',
+      alt: 'Símbolo do dragão em ouro',
+      h3: 'Partes que não podem ser removidas',
+      p3: 'Cada uma deixa claro que é um dragão oriental, e não uma serpente.',
+    },
+    partes: ['Chifres em galhos', 'Bigodes longos', 'Juba em lâminas', 'Olhos e focinho longo', 'Patas com garras', 'Espinhos no dorso', 'Cauda em chama'],
+    margem: {
+      h2: 'Margem e tamanhos',
+      p1: 'A margem de segurança, x, é um quarto da altura do símbolo, mais ou menos a altura da cabeça do dragão. Nada entra nessa área: texto, foto, borda da tela ou outro logo.',
+      h3: 'Tamanhos mínimos',
+      cols: ['Versão', 'Tela', 'Impresso'],
+      p2: 'Abaixo de 32 px os espinhos e bigodes somem: para ícones pequenos, use o favicon, com fundo azul noturno. Em telas, o símbolo ocupa no máximo 60% da altura visível e a versão horizontal no máximo 80% da largura. Na impressão, até o tamanho A3.',
+    },
+    tamanhos: [
+      ['Símbolo', '32 px', '12 mm'],
+      ['Horizontal', '160 px de largura', '40 mm'],
+      ['Empilhada', '96 px de largura', '25 mm'],
+      ['Favicon', '16 px', 'não se aplica'],
+    ],
+    cores: {
+      h2: 'Céu noturno e ouro',
+      p1: 'Azul noturno e ouro são as cores principais. Preto, branco e roxo dão apoio.',
+      nomes: ['Azul noturno', 'Céu profundo', 'Branco estelar', 'Ouro', 'Roxo nebulosa', 'Preto'],
+      sentidos: [
+        'O céu à noite. Profundidade, calma e confiança: a cor de fundo de tudo.',
+        'Uma camada acima do céu: cards, seções e caixas.',
+        'A luz das estrelas. Clareza: é a cor do texto.',
+        'Realeza, conquista e valor. É a cor do dragão e dos destaques.',
+        'Mistério e criatividade, como uma nebulosa. Só em detalhes.',
+        'Solidez. Rodapé e versões de uma cor só.',
+      ],
+      h3a: 'Proporção de uso',
+      ratio: 'Proporção: 60% azul noturno, 20% céu profundo e preto, 10% branco estelar, 6% ouro, o resto roxo',
+      p2: 'Regra 60-30-10: o azul domina, os tons escuros e o branco sustentam, e o ouro aparece pouco. É isso que faz o dourado parecer valioso. Azul e dourado são cores complementares, por isso o dragão salta do fundo; o roxo é vizinho do azul e acompanha sem brigar.',
+      h3b: 'Contraste conferido (WCAG AA, mínimo 4,5 : 1)',
+      cols: ['Combinação', 'Contraste'],
+    },
+    contrastes: [
+      ['Branco estelar sobre azul noturno', '16,4 : 1'],
+      ['Ouro sobre azul noturno', '9,5 : 1'],
+      ['Cinza-estrela #A9B3CF sobre azul noturno', '8,7 : 1'],
+      ['Roxo nebulosa sobre azul noturno', '6,2 : 1'],
+      ['Ouro escuro #8A6414 sobre branco', '5,4 : 1'],
+    ],
+    tipo: {
+      h2: 'Três fontes, cada uma com um papel',
+      p1: 'Nunca troque a fonte do logotipo. As três são gratuitas (licença SIL Open Font License).',
+      fontes: [
+        'Logotipo e títulos. Geométrica e moderna; em maiúsculas e espaçada, fica solene.',
+        'Textos e parágrafos. Feita para telas, confortável em qualquer tamanho.',
+        'Rótulos, código e o .DEV. Lembra o terminal e o DevOps.',
+      ],
+      cols: ['Nível', 'Fonte', 'Exemplo'],
+      interSpec: 'Inter 400 · 18 px · entrelinha 1,6',
+      rows: [['Título 1', 'Dragão do infinito'], ['Título 2', 'Projetos e certificados'], ['Texto', 'Estudante de DevOps e Cloud.'], ['Rótulo', '// sobre mim']],
+    },
+    alt: {
+      h2: 'Uma família de logos',
+      p1: 'Use a horizontal sempre que couber. As outras servem para espaços altos, quadrados ou muito pequenos. A constelação é decorativa: só para fundos.',
+      nomes: ['Horizontal (principal)', 'Empilhada', 'Símbolo', 'Só o logotipo', 'Favicon e ícone', 'Constelação'],
+    },
+    mono: {
+      h2: 'Uma cor só',
+      p1: 'Quatro versões prontas. Escolha pela cor do fundo: clara no escuro, escura no claro. O dragão, o RYUJIN e o .DEV ficam todos no mesmo tom. Use para carimbo, camiseta ou gravação a laser.',
+      nomes: ['Ouro sobre azul noturno', 'Branco sobre preto', 'Preto sobre branco', 'Ouro escuro sobre branco'],
+    },
+    fundos: {
+      h2: 'Onde o dragão aparece bem',
+      p1: 'O dragão precisa de contraste e de calma em volta. Fundo liso ou com poucas estrelas sempre funciona.',
+      sim: 'Pode',
+      nao: 'Não pode',
+      listaSim: ['Azul noturno', 'Céu com poucas estrelas', 'Céu profundo', 'Preto', 'Branco (com ouro escuro)', 'Roxo bem escuro #2A1F5C'],
+      listaNao: ['Ouro sobre ouro', 'Roxo médio: pouco contraste', 'Cinza médio', 'Ouro claro no branco', 'Fundo muito agitado', 'Estrelas densas ou degradê'],
+    },
+    ind: {
+      h2: 'O que nunca fazer',
+      p1: 'Esses erros deixam a marca amadora. Se a logo não couber, troque de versão em vez de deformar.',
+      lista: ['Esticar ou achatar', 'Girar', 'Espelhar o dragão', 'Trocar as cores', 'Sombra ou brilho', 'Trocar a fonte', 'Reorganizar as partes', 'Mudar a proporção', 'Contorno em volta', 'Escrever o nome de outro jeito', 'Deixar transparente demais', 'Acrescentar textos ou enfeites'],
+    },
+    dev: {
+      h2: 'Como usar certo',
+      lista: [
+        ['Versão principal no céu', 'Horizontal, ouro e branco sobre azul noturno, com a margem livre.'],
+        ['Tema escuro e tema claro', 'No escuro: ouro e branco. No claro: ouro escuro e preto sobre branco. O site troca sozinho.'],
+        ['Fundo branco', 'Documentos, currículo em PDF e impressos claros usam ouro escuro.'],
+        ['Uma cor só', 'Camiseta, carimbo ou gravação: versão monocromática, sem efeitos.'],
+        ['Símbolo em espaço quadrado', 'Avatar, ícone de app e figurinhas: só o dragão, centralizado.'],
+        ['Junto de outras informações', 'Separe com uma linha fina e respeite a margem de segurança.'],
+      ],
+    },
+    app: {
+      h2: 'Ícone do app',
+      p1: 'O site pode ser instalado como app (PWA). O ícone é sempre o símbolo ouro sobre azul noturno, sem o nome. Cor do tema e da tela de abertura: #0B1430.',
+      lista: [
+        ['512 × 512', 'Instalação e tela de abertura'],
+        ['192 × 192', 'Ícone na tela inicial (Android)'],
+        ['512 × 512, maskable', 'O Android recorta em círculo ou gota; o dragão fica nos 80% centrais'],
+        ['180 × 180', 'iPhone e iPad'],
+      ],
+    },
+    site: {
+      h2: 'O dragão no site',
+      p1: 'No site, o dragão é a própria barra de rolagem, do lado direito da tela.',
+      passos: [
+        ['Cabeça, a alça da rolagem', 'É a mesma cabeça do logo: chifres, bigodes e juba. Dá para arrastar, usar o teclado ou clicar nela para voltar ao topo.'],
+        ['Corpo, atrás da cabeça', 'O corpo dourado se forma em S atrás da cabeça conforme a pessoa desce. Marcas no trilho mostram onde começa cada seção.'],
+        ['Cauda, no rodapé', 'Termina numa cauda em chama. Quem chega ao fim viu o dragão inteiro.'],
+      ],
+    },
+  },
+  en: {
+    home: 'Home',
+    crumb: 'Brand identity',
+    h1: 'Brand identity guide',
+    lead: 'How to use the ryujin.dev brand: the infinite dragon, the name, the colors and the fonts.',
+    tocLabel: 'Guide sections',
+    toc: ['The logo', 'Clear space and sizes', 'Colors', 'Typography', 'Alternate logos', 'One-color logos', 'Backgrounds', 'Misuse', 'Correct use', 'App icon', 'The dragon on the site'],
+    logo: {
+      h2: 'The infinite dragon',
+      p1: 'The logo has two parts: the symbol (the dragon) and the wordmark (the name RYUJIN .DEV). Together they form the main version.',
+      p2: 'The symbol is an eastern dragon, the Ryūjin of Japanese legend, drawn in a single color. Its body coils in endless curves: the idea of the infinite dragon and of the continuous DevOps cycle.',
+      alt: 'Gold dragon symbol',
+      h3: 'Parts that must never be removed',
+      p3: 'Each one makes it clear that this is an eastern dragon, not a snake.',
+    },
+    partes: ['Antler-like horns', 'Long whiskers', 'Blade-shaped mane', 'Eyes and long snout', 'Clawed legs', 'Spines along the back', 'Flame-shaped tail'],
+    margem: {
+      h2: 'Clear space and sizes',
+      p1: 'The clear space, x, is a quarter of the symbol’s height, about the height of the dragon’s head. Nothing goes inside this area: text, photos, screen edges or other logos.',
+      h3: 'Minimum sizes',
+      cols: ['Version', 'Screen', 'Print'],
+      p2: 'Below 32 px the spines and whiskers disappear: for small icons, use the favicon on a night blue background. On screens, the symbol takes up at most 60% of the visible height and the horizontal version at most 80% of the width. In print, up to A3 size.',
+    },
+    tamanhos: [
+      ['Symbol', '32 px', '12 mm'],
+      ['Horizontal', '160 px wide', '40 mm'],
+      ['Stacked', '96 px wide', '25 mm'],
+      ['Favicon', '16 px', 'not applicable'],
+    ],
+    cores: {
+      h2: 'Night sky and gold',
+      p1: 'Night blue and gold are the main colors. Black, white and purple support them.',
+      nomes: ['Night blue', 'Deep sky', 'Star white', 'Gold', 'Nebula purple', 'Black'],
+      sentidos: [
+        'The sky at night. Depth, calm and trust: the background color of everything.',
+        'One layer above the sky: cards, sections and boxes.',
+        'The light of the stars. Clarity: this is the text color.',
+        'Royalty, achievement and value. The color of the dragon and of highlights.',
+        'Mystery and creativity, like a nebula. Details only.',
+        'Solidity. Footer and one-color versions.',
+      ],
+      h3a: 'Usage ratio',
+      ratio: 'Ratio: 60% night blue, 20% deep sky and black, 10% star white, 6% gold, the rest purple',
+      p2: 'The 60-30-10 rule: blue dominates, the dark tones and white support it, and gold appears sparingly. That is what makes gold feel valuable. Blue and gold are complementary colors, so the dragon stands out from the background; purple sits next to blue and blends in without clashing.',
+      h3b: 'Checked contrast (WCAG AA, minimum 4.5 : 1)',
+      cols: ['Combination', 'Contrast'],
+    },
+    contrastes: [
+      ['Star white on night blue', '16.4 : 1'],
+      ['Gold on night blue', '9.5 : 1'],
+      ['Star grey #A9B3CF on night blue', '8.7 : 1'],
+      ['Nebula purple on night blue', '6.2 : 1'],
+      ['Dark gold #8A6414 on white', '5.4 : 1'],
+    ],
+    tipo: {
+      h2: 'Three fonts, each with a role',
+      p1: 'Never change the wordmark font. All three are free (SIL Open Font License).',
+      fontes: [
+        'Wordmark and headings. Geometric and modern; in capitals and spaced out, it looks solemn.',
+        'Body text. Made for screens, comfortable at any size.',
+        'Labels, code and the .DEV. It recalls the terminal and DevOps.',
+      ],
+      cols: ['Level', 'Font', 'Example'],
+      interSpec: 'Inter 400 · 18 px · line height 1.6',
+      rows: [['Heading 1', 'Infinite dragon'], ['Heading 2', 'Projects and certificates'], ['Body', 'DevOps and Cloud student.'], ['Label', '// about me']],
+    },
+    alt: {
+      h2: 'A family of logos',
+      p1: 'Use the horizontal version whenever it fits. The others are for tall, square or very small spaces. The constellation is decorative: backgrounds only.',
+      nomes: ['Horizontal (main)', 'Stacked', 'Symbol', 'Wordmark only', 'Favicon and icon', 'Constellation'],
+    },
+    mono: {
+      h2: 'One color only',
+      p1: 'Four ready-made versions. Pick by background color: light on dark, dark on light. The dragon, RYUJIN and .DEV all share the same tone. Use them for stamps, T-shirts or laser engraving.',
+      nomes: ['Gold on night blue', 'White on black', 'Black on white', 'Dark gold on white'],
+    },
+    fundos: {
+      h2: 'Where the dragon looks good',
+      p1: 'The dragon needs contrast and calm around it. A plain background or one with few stars always works.',
+      sim: 'Do',
+      nao: 'Don’t',
+      listaSim: ['Night blue', 'Sky with few stars', 'Deep sky', 'Black', 'White (with dark gold)', 'Very dark purple #2A1F5C'],
+      listaNao: ['Gold on gold', 'Medium purple: low contrast', 'Medium grey', 'Light gold on white', 'Busy background', 'Dense stars or gradients'],
+    },
+    ind: {
+      h2: 'What never to do',
+      p1: 'These mistakes make the brand look amateur. If the logo doesn’t fit, switch versions instead of distorting it.',
+      lista: ['Stretch or squash', 'Rotate', 'Mirror the dragon', 'Change the colors', 'Add shadows or glow', 'Change the font', 'Rearrange the parts', 'Change the proportions', 'Add an outline', 'Write the name differently', 'Make it too transparent', 'Add text or decorations'],
+    },
+    dev: {
+      h2: 'How to use it right',
+      lista: [
+        ['Main version on the sky', 'Horizontal, gold and white on night blue, with clear space around it.'],
+        ['Dark and light themes', 'Dark: gold and white. Light: dark gold and black on white. The site switches automatically.'],
+        ['White background', 'Documents, PDF résumé and light printed material use dark gold.'],
+        ['One color only', 'T-shirts, stamps or engraving: one-color version, no effects.'],
+        ['Symbol in a square space', 'Avatars, app icons and stickers: just the dragon, centered.'],
+        ['Next to other information', 'Separate it with a thin line and keep the clear space.'],
+      ],
+    },
+    app: {
+      h2: 'App icon',
+      p1: 'The site can be installed as an app (PWA). The icon is always the gold symbol on night blue, without the name. Theme and splash screen color: #0B1430.',
+      lista: [
+        ['512 × 512', 'Install and splash screen'],
+        ['192 × 192', 'Home screen icon (Android)'],
+        ['512 × 512, maskable', 'Android crops it into a circle or drop; the dragon stays in the central 80%'],
+        ['180 × 180', 'iPhone and iPad'],
+      ],
+    },
+    site: {
+      h2: 'The dragon on the site',
+      p1: 'On the site, the dragon is the scrollbar itself, on the right side of the screen.',
+      passos: [
+        ['Head, the scroll handle', 'The same head as in the logo: horns, whiskers and mane. Drag it, use the keyboard, or click it to go back to the top.'],
+        ['Body, behind the head', 'The gold body forms an S behind the head as you scroll down. Marks on the track show where each section starts.'],
+        ['Tail, in the footer', 'It ends in a flame-shaped tail. Reaching the end means seeing the whole dragon.'],
+      ],
+    },
+  },
+  es: {
+    home: 'Inicio',
+    crumb: 'Identidad visual',
+    h1: 'Manual de identidad visual',
+    lead: 'Cómo usar la marca ryujin.dev: el dragón del infinito, el nombre, los colores y las fuentes.',
+    tocLabel: 'Secciones del manual',
+    toc: ['El logo', 'Margen y tamaños', 'Colores', 'Tipografía', 'Logos alternativos', 'Logos de un color', 'Fondos', 'Usos indebidos', 'Usos correctos', 'Ícono de la app', 'El dragón en el sitio'],
+    logo: {
+      h2: 'El dragón del infinito',
+      p1: 'El logo tiene dos partes: el símbolo (el dragón) y el logotipo (el nombre RYUJIN .DEV). Juntas forman la versión principal.',
+      p2: 'El símbolo es un dragón oriental, el Ryūjin de la leyenda japonesa, dibujado en un solo color. Su cuerpo se enrolla en curvas sin fin: la idea del dragón del infinito y del ciclo continuo de DevOps.',
+      alt: 'Símbolo del dragón dorado',
+      h3: 'Partes que nunca se quitan',
+      p3: 'Cada una deja claro que es un dragón oriental y no una serpiente.',
+    },
+    partes: ['Cuernos de ciervo', 'Bigotes largos', 'Melena en forma de cuchillas', 'Ojos y hocico largo', 'Patas con garras', 'Espinas en el lomo', 'Cola en forma de llama'],
+    margem: {
+      h2: 'Margen y tamaños',
+      p1: 'El margen de seguridad, x, es un cuarto de la altura del símbolo, más o menos la altura de la cabeza del dragón. Nada entra en esa área: textos, fotos, bordes de pantalla u otros logos.',
+      h3: 'Tamaños mínimos',
+      cols: ['Versión', 'Pantalla', 'Impresión'],
+      p2: 'Por debajo de 32 px, las espinas y los bigotes desaparecen: para íconos pequeños, usa el favicon sobre fondo azul noche. En pantalla, el símbolo ocupa como máximo el 60% de la altura visible y la versión horizontal como máximo el 80% del ancho. En impresión, hasta tamaño A3.',
+    },
+    tamanhos: [
+      ['Símbolo', '32 px', '12 mm'],
+      ['Horizontal', '160 px de ancho', '40 mm'],
+      ['Vertical', '96 px de ancho', '25 mm'],
+      ['Favicon', '16 px', 'no se aplica'],
+    ],
+    cores: {
+      h2: 'Cielo nocturno y oro',
+      p1: 'El azul noche y el oro son los colores principales. El negro, el blanco y el morado los acompañan.',
+      nomes: ['Azul noche', 'Cielo profundo', 'Blanco estrella', 'Oro', 'Morado nebulosa', 'Negro'],
+      sentidos: [
+        'El cielo de noche. Profundidad, calma y confianza: el color de fondo de todo.',
+        'Una capa por encima del cielo: tarjetas, secciones y cajas.',
+        'La luz de las estrellas. Claridad: es el color del texto.',
+        'Realeza, logro y valor. El color del dragón y de los destaques.',
+        'Misterio y creatividad, como una nebulosa. Solo en detalles.',
+        'Solidez. Pie de página y versiones de un color.',
+      ],
+      h3a: 'Proporción de uso',
+      ratio: 'Proporción: 60% azul noche, 20% cielo profundo y negro, 10% blanco estrella, 6% oro, el resto morado',
+      p2: 'La regla 60-30-10: el azul domina, los tonos oscuros y el blanco acompañan, y el oro aparece poco. Eso es lo que hace que el oro parezca valioso. Azul y oro son colores complementarios, así que el dragón resalta sobre el fondo; el morado está al lado del azul y se mezcla sin chocar.',
+      h3b: 'Contraste comprobado (WCAG AA, mínimo 4,5 : 1)',
+      cols: ['Combinación', 'Contraste'],
+    },
+    contrastes: [
+      ['Blanco estrella sobre azul noche', '16,4 : 1'],
+      ['Oro sobre azul noche', '9,5 : 1'],
+      ['Gris estrella #A9B3CF sobre azul noche', '8,7 : 1'],
+      ['Morado nebulosa sobre azul noche', '6,2 : 1'],
+      ['Oro oscuro #8A6414 sobre blanco', '5,4 : 1'],
+    ],
+    tipo: {
+      h2: 'Tres fuentes, cada una con su papel',
+      p1: 'Nunca cambies la fuente del logotipo. Las tres son gratuitas (SIL Open Font License).',
+      fontes: [
+        'Logotipo y títulos. Geométrica y moderna; en mayúsculas y espaciada, se ve solemne.',
+        'Texto corrido. Hecha para pantallas, cómoda en cualquier tamaño.',
+        'Etiquetas, código y el .DEV. Recuerda a la terminal y a DevOps.',
+      ],
+      cols: ['Nivel', 'Fuente', 'Ejemplo'],
+      interSpec: 'Inter 400 · 18 px · interlineado 1,6',
+      rows: [['Título 1', 'Dragón del infinito'], ['Título 2', 'Proyectos y certificados'], ['Texto', 'Estudiante de DevOps y Cloud.'], ['Etiqueta', '// sobre mí']],
+    },
+    alt: {
+      h2: 'Una familia de logos',
+      p1: 'Usa la versión horizontal siempre que quepa. Las demás son para espacios altos, cuadrados o muy pequeños. La constelación es decorativa: solo para fondos.',
+      nomes: ['Horizontal (principal)', 'Vertical', 'Símbolo', 'Solo el nombre', 'Favicon e ícono', 'Constelación'],
+    },
+    mono: {
+      h2: 'Un solo color',
+      p1: 'Cuatro versiones listas. Elige por el color del fondo: claro sobre oscuro, oscuro sobre claro. El dragón, RYUJIN y .DEV comparten el mismo tono. Úsalas en sellos, camisetas o grabado láser.',
+      nomes: ['Oro sobre azul noche', 'Blanco sobre negro', 'Negro sobre blanco', 'Oro oscuro sobre blanco'],
+    },
+    fundos: {
+      h2: 'Dónde el dragón se ve bien',
+      p1: 'El dragón necesita contraste y calma a su alrededor. Un fondo liso o con pocas estrellas siempre funciona.',
+      sim: 'Sí',
+      nao: 'No',
+      listaSim: ['Azul noche', 'Cielo con pocas estrellas', 'Cielo profundo', 'Negro', 'Blanco (con oro oscuro)', 'Morado muy oscuro #2A1F5C'],
+      listaNao: ['Oro sobre oro', 'Morado medio: poco contraste', 'Gris medio', 'Oro claro sobre blanco', 'Fondo recargado', 'Estrellas densas o degradados'],
+    },
+    ind: {
+      h2: 'Lo que nunca se hace',
+      p1: 'Estos errores hacen que la marca parezca improvisada. Si el logo no cabe, cambia de versión en lugar de deformarlo.',
+      lista: ['Estirar o aplastar', 'Girar', 'Reflejar el dragón', 'Cambiar los colores', 'Agregar sombras o brillo', 'Cambiar la fuente', 'Reordenar las partes', 'Cambiar las proporciones', 'Agregar contorno', 'Escribir el nombre de otra forma', 'Dejarlo demasiado transparente', 'Agregar textos o adornos'],
+    },
+    dev: {
+      h2: 'Cómo usarlo bien',
+      lista: [
+        ['Versión principal sobre el cielo', 'Horizontal, oro y blanco sobre azul noche, con margen alrededor.'],
+        ['Tema oscuro y claro', 'Oscuro: oro y blanco. Claro: oro oscuro y negro sobre blanco. El sitio cambia solo.'],
+        ['Fondo blanco', 'Documentos, currículum en PDF e impresos claros usan oro oscuro.'],
+        ['Un solo color', 'Camisetas, sellos o grabado: versión de un color, sin efectos.'],
+        ['Símbolo en un espacio cuadrado', 'Avatares, íconos de app y stickers: solo el dragón, centrado.'],
+        ['Junto a otra información', 'Sepáralo con una línea fina y respeta el margen.'],
+      ],
+    },
+    app: {
+      h2: 'Ícono de la app',
+      p1: 'El sitio se puede instalar como app (PWA). El ícono es siempre el símbolo dorado sobre azul noche, sin el nombre. Color del tema y de la pantalla de inicio: #0B1430.',
+      lista: [
+        ['512 × 512', 'Instalación y pantalla de inicio'],
+        ['192 × 192', 'Ícono en la pantalla principal (Android)'],
+        ['512 × 512, adaptable', 'Android lo recorta en círculo o gota; el dragón queda en el 80% central'],
+        ['180 × 180', 'iPhone y iPad'],
+      ],
+    },
+    site: {
+      h2: 'El dragón en el sitio',
+      p1: 'En el sitio, el dragón es la propia barra de desplazamiento, del lado derecho de la pantalla.',
+      passos: [
+        ['Cabeza, el control del desplazamiento', 'Es la misma cabeza del logo: cuernos, bigotes y melena. Puedes arrastrarla, usar el teclado o hacer clic en ella para volver arriba.'],
+        ['Cuerpo, detrás de la cabeza', 'El cuerpo dorado forma una S detrás de la cabeza a medida que bajas. Las marcas en el riel muestran dónde empieza cada sección.'],
+        ['Cola, en el pie de página', 'Termina en una cola en forma de llama. Quien llega al final vio el dragón entero.'],
+      ],
+    },
+  },
+};
+const base = content[lang];
+const c = {
+  ...base,
+  cores: { ...base.cores, lista: hex.map((h, i) => ({ hex: h, txt: txt[i], nome: base.cores.nomes[i], sentido: base.cores.sentidos[i] })) },
+};
+---
+<article class="manual">
+    <header class="wrap intro">
+      <p class="crumb"><a href={home}>{c.home}</a> / {c.crumb}</p>
+      <h1>{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      <nav aria-label={c.tocLabel} class="toc">
+        <ol>
+          <li><a href="#logo">{c.toc[0]}</a></li>
+          <li><a href="#margem">{c.toc[1]}</a></li>
+          <li><a href="#cores">{c.toc[2]}</a></li>
+          <li><a href="#tipografia">{c.toc[3]}</a></li>
+          <li><a href="#alternativas">{c.toc[4]}</a></li>
+          <li><a href="#mono">{c.toc[5]}</a></li>
+          <li><a href="#fundos">{c.toc[6]}</a></li>
+          <li><a href="#indevidos">{c.toc[7]}</a></li>
+          <li><a href="#devidos">{c.toc[8]}</a></li>
+          <li><a href="#app">{c.toc[9]}</a></li>
+          <li><a href="#site">{c.toc[10]}</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <section id="logo" class="wrap block" aria-labelledby="h-logo">
+      <h2 id="h-logo">{c.logo.h2}</h2>
+      <p>{c.logo.p1}</p>
+      <p>{c.logo.p2}</p>
+      <div class="split">
+        <div class="stage dark"><img src="/brand/simbolo-ouro.svg" alt={c.logo.alt} width="320" height="320" /></div>
+        <div>
+          <h3>{c.logo.h3}</h3>
+          <p>{c.logo.p3}</p>
+          <ol class="parts">{c.partes.map((p) => <li>{p}</li>)}</ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="margem" class="wrap block" aria-labelledby="h-margem">
+      <h2 id="h-margem">{c.margem.h2}</h2>
+      <p>{c.margem.p1}</p>
+      <div class="stage dark margin-demo">
+        <div class="safe">
+          <img src="/brand/simbolo-ouro.svg" alt="" width="120" height="120" />
+          <span class="lw">RYUJIN</span><span class="lt">.DEV</span>
+        </div>
+      </div>
+      <h3>{c.margem.h3}</h3>
+      <table>
+        <thead><tr>{c.margem.cols.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{c.tamanhos.map(([v, t, i]) => <tr><th scope="row">{v}</th><td>{t}</td><td>{i}</td></tr>)}</tbody>
+      </table>
+      <p>{c.margem.p2}</p>
+    </section>
+
+    <section id="cores" class="wrap block" aria-labelledby="h-cores">
+      <h2 id="h-cores">{c.cores.h2}</h2>
+      <p>{c.cores.p1}</p>
+      <ul class="colors">
+        {c.cores.lista.map((cor) => (
+          <li>
+            <div class="chip" style={`background:${cor.hex};color:${cor.txt}`}><span>{cor.hex}</span></div>
+            <h3>{cor.nome}</h3>
+            <p>{cor.sentido}</p>
+          </li>
+        ))}
+      </ul>
+      <h3>{c.cores.h3a}</h3>
+      <div class="ratio" role="img" aria-label={c.cores.ratio}>
+        <span style="flex:60;background:#0B1430"></span><span style="flex:20;background:#121D40"></span><span style="flex:10;background:#F5F3EE"></span><span style="flex:6;background:#E3B55A"></span><span style="flex:4;background:#9B87F5"></span>
+      </div>
+      <p>{c.cores.p2}</p>
+      <h3>{c.cores.h3b}</h3>
+      <table>
+        <thead><tr>{c.cores.cols.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{c.contrastes.map(([c, v]) => <tr><th scope="row">{c}</th><td>{v}</td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section id="tipografia" class="wrap block" aria-labelledby="h-tipo">
+      <h2 id="h-tipo">{c.tipo.h2}</h2>
+      <p>{c.tipo.p1}</p>
+      <dl class="types">
+        <div><dt class="t-display">Space Grotesk</dt><dd>{c.tipo.fontes[0]}</dd></div>
+        <div><dt class="t-body">Inter</dt><dd>{c.tipo.fontes[1]}</dd></div>
+        <div><dt class="t-mono">JetBrains Mono</dt><dd>{c.tipo.fontes[2]}</dd></div>
+      </dl>
+      <table>
+        <thead><tr>{c.tipo.cols.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">{c.tipo.rows[0][0]}</th><td>Space Grotesk 600 · 48 px</td><td class="t-display">{c.tipo.rows[0][1]}</td></tr>
+          <tr><th scope="row">{c.tipo.rows[1][0]}</th><td>Space Grotesk 600 · 32 px</td><td class="t-display">{c.tipo.rows[1][1]}</td></tr>
+          <tr><th scope="row">{c.tipo.rows[2][0]}</th><td>{c.tipo.interSpec}</td><td>{c.tipo.rows[2][1]}</td></tr>
+          <tr><th scope="row">{c.tipo.rows[3][0]}</th><td>JetBrains Mono 500 · 13 px</td><td class="t-mono">{c.tipo.rows[3][1]}</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="alternativas" class="wrap block" aria-labelledby="h-alt">
+      <h2 id="h-alt">{c.alt.h2}</h2>
+      <p>{c.alt.p1}</p>
+      <ul class="alts">
+        <li><div class="stage dark row-logo"><img src="/brand/simbolo-ouro.svg" alt="" width="72" height="72" /><span class="lw">RYUJIN</span><span class="lt">.DEV</span></div><p>{c.alt.nomes[0]}</p></li>
+        <li><div class="stage dark col-logo"><img src="/brand/simbolo-ouro.svg" alt="" width="80" height="80" /><span><span class="lw">RYUJIN</span><span class="lt">.DEV</span></span></div><p>{c.alt.nomes[1]}</p></li>
+        <li><div class="stage dark"><img src="/brand/simbolo-ouro.svg" alt="" width="110" height="110" /></div><p>{c.alt.nomes[2]}</p></li>
+        <li><div class="stage dark"><span class="lw">RYUJIN</span><span class="lt">.DEV</span></div><p>{c.alt.nomes[3]}</p></li>
+        <li><div class="stage dark"><img src="/favicon.svg" alt="" width="64" height="64" /></div><p>{c.alt.nomes[4]}</p></li>
+        <li><div class="stage dark const"><ConstellationSvg /></div><p>{c.alt.nomes[5]}</p></li>
+      </ul>
+    </section>
+
+    <section id="mono" class="wrap block" aria-labelledby="h-mono">
+      <h2 id="h-mono">{c.mono.h2}</h2>
+      <p>{c.mono.p1}</p>
+      <ul class="alts">
+        {mono.map((m, i) => (
+          <li>
+            <div class="stage row-logo" style={`background:${m.bg};color:${m.fg}`}>
+              <img src={m.sym} alt="" width="64" height="64" /><span class="lw" style="color:inherit">RYUJIN</span><span class="lt" style="color:inherit">.DEV</span>
+            </div>
+            <p>{c.mono.nomes[i]}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="fundos" class="wrap block" aria-labelledby="h-fundos">
+      <h2 id="h-fundos">{c.fundos.h2}</h2>
+      <p>{c.fundos.p1}</p>
+      <div class="two">
+        <div><h3>{c.fundos.sim}</h3><ul class="yes">{c.fundos.listaSim.map((f) => <li>{f}</li>)}</ul></div>
+        <div><h3>{c.fundos.nao}</h3><ul class="no">{c.fundos.listaNao.map((f) => <li>{f}</li>)}</ul></div>
+      </div>
+    </section>
+
+    <section id="indevidos" class="wrap block" aria-labelledby="h-ind">
+      <h2 id="h-ind">{c.ind.h2}</h2>
+      <p>{c.ind.p1}</p>
+      <ul class="no grid-list">{c.ind.lista.map((i) => <li>{i}</li>)}</ul>
+    </section>
+
+    <section id="devidos" class="wrap block" aria-labelledby="h-dev">
+      <h2 id="h-dev">{c.dev.h2}</h2>
+      <dl class="uses">{c.dev.lista.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    </section>
+
+    <section id="app" class="wrap block" aria-labelledby="h-app">
+      <h2 id="h-app">{c.app.h2}</h2>
+      <p>{c.app.p1}</p>
+      <ul class="icons">
+        {icones.map(([src, nome], i) => (
+          <li><img src={src} alt="" width="96" height="96" loading="lazy" /><div><p class="file">{nome}</p><p>{c.app.lista[i][0]}</p><p class="muted">{c.app.lista[i][1]}</p></div></li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="site" class="wrap block" aria-labelledby="h-site">
+      <h2 id="h-site">{c.site.h2}</h2>
+      <p>{c.site.p1}</p>
+      <ol class="journey">
+        <li><h3>{c.site.passos[0][0]}</h3><p>{c.site.passos[0][1]}</p></li>
+        <li><h3>{c.site.passos[1][0]}</h3><p>{c.site.passos[1][1]}</p></li>
+        <li><h3>{c.site.passos[2][0]}</h3><p>{c.site.passos[2][1]}</p></li>
+      </ol>
+    </section>
+  </article>
+
+
+<style>
+  /* Letras maiores que no manual original, a pedido do João */
+  .manual { padding-bottom: 6rem; }
+  .manual p, .manual li, .manual td, .manual th, .manual dd { font-size: 1.2rem; line-height: 1.65; }
+  .muted { color: var(--muted); }
+  .intro { padding-top: 3.5rem; display: grid; gap: 1.2rem; }
+  .crumb { color: var(--muted); }
+  .intro h1 { font-size: clamp(2.6rem, 1.8rem + 3.4vw, 4.6rem); color: var(--gold); line-height: 1.05; }
+  .lead { font-size: 1.45rem !important; max-width: 36ch; }
+  .toc ol { columns: 2; column-gap: 3rem; padding-left: 1.6rem; margin: 1rem 0 0; }
+  .toc li { padding: 0.2rem 0; }
+  .block { padding-top: 5rem; display: grid; gap: 1.3rem; }
+  .block h2 { font-size: clamp(2rem, 1.7rem + 1.2vw, 2.8rem); color: var(--text); }
+  .block h3 { font-size: 1.45rem; margin-top: 0.6rem; }
+
+  .stage { border-radius: 16px; border: 1px solid var(--horizon); display: flex; align-items: center; justify-content: center; padding: 2rem; min-height: 11rem; }
+  .stage.dark { background: #0b1430; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .split .stage img { width: min(100%, 320px); height: auto; }
+  .parts { padding-left: 1.6rem; display: grid; gap: 0.3rem; margin: 0.6rem 0 0; }
+
+  .lw { font: 600 2.2rem / 1 var(--font-display); letter-spacing: 0.06em; color: #e3b55a; }
+  .lt { font: 500 1.15rem / 1 var(--font-mono); color: #a9b3cf; margin-left: 0.25rem; }
+  .margin-demo .safe { display: flex; flex-wrap: wrap; max-width: 100%; background: #0b1430; align-items: center; gap: 1rem; padding: 30px; outline: 2px dashed #9b87f5; outline-offset: 0; }
+
+  table { border-collapse: collapse; width: 100%; max-width: 48rem; }
+  th, td { text-align: left; padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--horizon); vertical-align: top; }
+  thead th { color: var(--muted); font-weight: 600; }
+  tbody th { font-weight: 600; }
+
+  .colors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 2rem; }
+  .chip { height: 8rem; border-radius: 14px; border: 1px solid var(--horizon); display: flex; align-items: flex-end; padding: 1rem; }
+  .chip span { font: 600 1.25rem/1 var(--font-mono); }
+  .colors p { color: var(--muted); }
+  .ratio { display: flex; height: 3.5rem; border-radius: 12px; overflow: hidden; border: 1px solid var(--horizon); max-width: 48rem; }
+
+  .types { margin: 0; }
+  .types div { padding: 1.4rem 0; border-top: 1px solid var(--horizon); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; align-items: baseline; }
+  .types dt { font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem); }
+  .types dd { margin: 0; color: var(--muted); }
+  .t-display { font-family: 'Space Grotesk Variable', sans-serif; font-weight: 600; }
+  .t-body { font-family: 'Inter Variable', sans-serif; }
+  .t-mono { font-family: 'JetBrains Mono Variable', monospace; }
+
+  .alts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2rem; }
+  .alts p { margin-top: 0.6rem; font-weight: 600; }
+  .row-logo { gap: 0.8rem; }
+  .row-logo .lw { font-size: 1.9rem; }
+  .col-logo { flex-direction: column; gap: 0.6rem; }
+  .const :global(svg) { width: 9rem; height: auto; }
+  .const :global(.cl) { fill: none; stroke: #e3b55a; stroke-width: 0.8; }
+  .const :global(.cs) { fill: #f5f3ee; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .yes, .no { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.6rem; }
+  .yes li, .no li { padding-left: 2rem; position: relative; }
+  .yes li::before, .no li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+  .yes li::before { content: '✓'; color: var(--gold); }
+  .no li::before { content: '✕'; color: #f28b82; }
+  :global(:root[data-theme='light']) .no li::before { color: #b3261e; }
+  .grid-list { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+
+  .uses { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.5rem 2.5rem; }
+  .uses div { border-top: 2px solid var(--gold); padding-top: 0.8rem; }
+  .uses dt { font: 600 1.3rem/1.3 var(--font-display); }
+  .uses dd { margin: 0.3rem 0 0; color: var(--muted); }
+
+  .icons { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
+  .icons li { display: flex; gap: 1.4rem; align-items: center; }
+  .icons img { border-radius: 20px; flex: none; }
+  .icons p { margin: 0; }
+  .file { font-family: var(--font-mono); font-weight: 600; }
+
+  .journey { padding-left: 1.6rem; display: grid; gap: 1.2rem; margin: 0; }
+  .journey h3 { margin: 0 0 0.2rem; font-size: 1.35rem; }
+
+  @media (max-width: 760px) {
+    .split, .two { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .types div { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+// Página de estudo de caso de um projeto: problema, o que foi feito, decisões e aprendizados.
+import { useT, homeHref, tx as pick, type Lang, type Texto } from '../i18n/ui';
+import type { Projeto } from '../data/projetos';
+interface Props { lang: Lang; projeto: Projeto }
+const { lang, projeto: p } = Astro.props;
+const t = useT(lang);
+const c = p.pagina!;
+const tx = (v: Texto) => pick(v, lang);
+const statusKey = { planejado: 'projetos.status.planejado', andamento: 'projetos.status.andamento', concluido: 'projetos.status.concluido' } as const;
+---
+<article class="wrap case">
+  <p class="crumb"><a href={`${homeHref(lang)}#projetos`}>{t('caso.voltar')}</a></p>
+  <h1>{p.nome}</h1>
+  <p class="meta"><span class={`status s-${p.status}`}>{t(statusKey[p.status])}</span> <span>{c.ano}</span></p>
+  <p class="lead">{tx(p)}</p>
+  {c.imagem && <button type="button" class="zoomable shot-btn" data-full={c.imagem.src} data-alt={tx(c.imagem.alt)}><img class="shot" src={c.imagem.src} alt={tx(c.imagem.alt)} loading="lazy" /></button>}
+
+  <section><h2>{t('caso.papel')}</h2><p>{tx(c.papel)}</p></section>
+  <section><h2>{t('caso.problema')}</h2><p>{tx(c.problema)}</p></section>
+  <section><h2>{t('caso.solucao')}</h2><p>{tx(c.solucao)}</p></section>
+  {c.decisoes && <section><h2>{t('caso.decisoes')}</h2><ul>{c.decisoes.map((d) => <li>{tx(d)}</li>)}</ul></section>}
+  <section><h2>{t('caso.aprendizados')}</h2><ul>{c.aprendizados.map((d) => <li>{tx(d)}</li>)}</ul></section>
+  {c.proximosPassos && <section><h2>{t('caso.proximos')}</h2><ul>{c.proximosPassos.map((d) => <li>{tx(d)}</li>)}</ul></section>}
+  {p.tecnologias && <section><h2>{t('caso.tecnologias')}</h2><p>{p.tecnologias.join(', ')}</p></section>}
+
+  <p class="links">
+    {p.repo && <a class="btn btn-gold" href={p.repo} rel="noopener">GitHub</a>}
+    {p.demo && <a class="btn btn-ghost" href={p.demo} rel="noopener">{t('projetos.demo')}</a>}
+  </p>
+</article>
+
+<style>
+  .case { padding-block: 3.5rem 6rem; display: grid; gap: 1.2rem; }
+  .crumb { color: var(--muted); }
+  h1 { font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.8rem); color: var(--gold); line-height: 1.05; }
+  .meta { display: flex; gap: 1rem; align-items: center; color: var(--muted); }
+  .lead { font-size: var(--step-1); }
+  .shot-btn { padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; }
+  .shot { border-radius: 14px; border: 1px solid var(--horizon); max-width: 100%; height: auto; }
+  section { padding-top: 1.8rem; display: grid; gap: 0.6rem; }
+  section h2 { font-size: var(--step-1); }
+  ul { padding-left: 1.3rem; margin: 0; display: grid; gap: 0.35rem; max-width: var(--measure); }
+  .links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+</style>

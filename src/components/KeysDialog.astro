@@ -1,0 +1,75 @@
+---
+// Lista de atalhos do teclado. Abre com a tecla "?" ou pelo menu de comandos.
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+const atalhos: [string[], string][] = [
+  [['?'], t('keys.help')],
+  [['Ctrl', 'K'], t('keys.cmd')],
+  [['Alt', '1'], t('keys.content')],
+  [['Alt', '2'], t('keys.menu')],
+  [['Alt', '4'], t('keys.footer')],
+  [['Tab'], t('keys.tab')],
+  [['Esc'], t('keys.esc')],
+  [[t('keys.arrows'), 'Home', 'End'], t('keys.dragon')],
+  [['Enter'], t('keys.dragonTop')],
+];
+---
+<dialog id="keys" class="keys" aria-labelledby="keys-title">
+  <div class="inner">
+    <div class="top">
+      <h2 id="keys-title">{t('keys.title')}</h2>
+      <button type="button" class="close" aria-label={t('keys.close')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <dl>
+      {atalhos.map(([teclas, acao]) => (
+        <div>
+          <dt>{teclas.map((k, i) => <>{i > 0 && <span class="plus">{k === 'Home' || k === 'End' ? ',' : '+'}</span>}<kbd>{k}</kbd></>)}</dt>
+          <dd>{acao}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</dialog>
+
+<style>
+  .keys {
+    width: min(32rem, calc(100% - 2rem));
+    padding: 0;
+    border: 1px solid var(--horizon);
+    border-radius: 16px;
+    background: var(--sky-deep);
+    color: var(--text);
+  }
+  .keys::backdrop { background: rgba(5, 7, 15, 0.55); }
+  .inner { padding: 1.3rem 1.4rem 1.6rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+  .top h2 { font-size: var(--step-1); }
+  .close { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 1px solid var(--horizon); border-radius: 50%; color: var(--text); cursor: pointer; }
+  .close svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  dl { margin: 0; display: grid; }
+  dl div { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--horizon); align-items: center; }
+  dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+  dd { margin: 0; color: var(--muted); }
+  kbd { font: 500 0.8rem/1 var(--font-mono); border: 1px solid var(--horizon); border-bottom-width: 2px; border-radius: 6px; padding: 0.3rem 0.45rem; color: var(--text); background: var(--sky); }
+  .plus { color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 480px) { dl div { grid-template-columns: 1fr; gap: 0.3rem; } }
+</style>
+
+<script>
+  const dlg = document.getElementById('keys') as HTMLDialogElement;
+  const open = () => { if (!dlg.open) dlg.showModal(); };
+  dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  window.addEventListener('open-keys', open);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = e.target as HTMLElement;
+    if (el.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    open();
+  });
+</script>

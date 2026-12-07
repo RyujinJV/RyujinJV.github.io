@@ -1,0 +1,149 @@
+---
+// Leitura em voz alta com a Web Speech API do próprio navegador (sem servidor, sem custo).
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<div class="tts" role="region" aria-label={t('tts.label')} hidden
+  data-reading={t('tts.reading')} data-paused={t('tts.paused')} data-done={t('tts.done')}
+  data-pause={t('tts.pause')} data-resume={t('tts.resume')}>
+  <span class="tts-status" aria-live="polite"></span>
+  <button type="button" class="tts-toggle">{t('tts.pause')}</button>
+  <button type="button" class="tts-stop">{t('tts.stop')}</button>
+</div>
+
+<style>
+  .tts {
+    position: fixed;
+    left: 50%;
+    bottom: 1.1rem;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.6rem 0.55rem 1rem;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: var(--sky-deep);
+    color: var(--text);
+    box-shadow: 0 6px 24px rgba(5, 7, 15, 0.35);
+    max-width: calc(100% - 6rem);
+  }
+  .tts[hidden] { display: none; }
+  .tts-status { font-size: var(--step--1); white-space: nowrap; }
+  .tts button {
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--horizon);
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .tts .tts-toggle { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+  @media (max-width: 520px) { .tts-status { display: none; } .tts { left: 1rem; transform: none; } }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.tts')!;
+  const status = bar.querySelector<HTMLElement>('.tts-status')!;
+  const toggle = bar.querySelector<HTMLButtonElement>('.tts-toggle')!;
+  const stopBtn = bar.querySelector<HTMLButtonElement>('.tts-stop')!;
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const lang = document.documentElement.lang || 'pt-BR';
+
+  let queue: { el: HTMLElement | null; text: string }[] = [];
+  let index = 0;
+  let current: HTMLElement | null = null;
+  let running = false;
+
+  function mark(el: HTMLElement | null) {
+    current?.classList.remove('tts-current');
+    current = el;
+    if (el) {
+      el.classList.add('tts-current');
+      el.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }
+  }
+
+  function blocks(): { el: HTMLElement | null; text: string }[] {
+    const main = document.getElementById('conteudo');
+    if (!main) return [];
+    const els = main.querySelectorAll<HTMLElement>('h1, h2, h3, h4, p, li, dt, dd, figcaption, th, td');
+    const out: { el: HTMLElement; text: string }[] = [];
+    els.forEach((el) => {
+      if (el.closest('[aria-hidden="true"], [data-tts-skip], [hidden]')) return;
+      // Evita ler duas vezes quando um bloco está dentro de outro (ex.: p dentro de li).
+      if (out.some((o) => o.el.contains(el))) return;
+      const clone = el.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('[data-tts-skip], [aria-hidden="true"]').forEach((n) => n.remove());
+      const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text) out.push({ el, text });
+    });
+    return out;
+  }
+
+  function pickVoice() {
+    const voices = synth!.getVoices();
+    const base = lang.slice(0, 2);
+    return voices.find((v) => v.lang.replace('_', '-') === lang) || voices.find((v) => v.lang.startsWith(base)) || null;
+  }
+
+  function speakNext() {
+    if (!running || !synth) return;
+    if (index >= queue.length) return finish(true);
+    const item = queue[index++];
+    mark(item.el);
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = lang;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    u.onend = () => speakNext();
+    u.onerror = (e) => {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') speakNext();
+    };
+    synth.speak(u);
+  }
+
+  function finish(done: boolean) {
+    running = false;
+    synth?.cancel();
+    mark(null);
+    status.textContent = done ? bar.dataset.done! : '';
+    setTimeout(() => { if (!running) bar.hidden = true; }, done ? 1500 : 0);
+  }
+
+  function start() {
+    if (!synth) return;
+    synth.cancel();
+    const sel = window.getSelection()?.toString().replace(/\s+/g, ' ').trim();
+    queue = sel ? [{ el: null, text: sel }] : blocks();
+    index = 0;
+    running = true;
+    bar.hidden = false;
+    toggle.textContent = bar.dataset.pause!;
+    status.textContent = bar.dataset.reading!;
+    speakNext();
+    toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => {
+    if (!synth) return;
+    if (synth.paused) {
+      synth.resume();
+      toggle.textContent = bar.dataset.pause!;
+      status.textContent = bar.dataset.reading!;
+    } else {
+      synth.pause();
+      toggle.textContent = bar.dataset.resume!;
+      status.textContent = bar.dataset.paused!;
+    }
+  });
+  stopBtn.addEventListener('click', () => finish(false));
+  window.addEventListener('read-aloud', start);
+  window.addEventListener('pagehide', () => synth?.cancel());
+</script>

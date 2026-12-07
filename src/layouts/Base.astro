@@ -1,0 +1,170 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import fsLatin from '../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import interLatin from '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import fs from 'node:fs';
+import { pwaInfo } from 'virtual:pwa-info';
+import PrefsInit from '../components/PrefsInit.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Sky from '../components/Sky.astro';
+import DragonRail from '../components/DragonRail.astro';
+import A11yPanel from '../components/A11yPanel.astro';
+import CvdFilters from '../components/CvdFilters.astro';
+import ReadingGuide from '../components/ReadingGuide.astro';
+import ReadAloud from '../components/ReadAloud.astro';
+import CommandMenu from '../components/CommandMenu.astro';
+import KeysDialog from '../components/KeysDialog.astro';
+import ZoomDialog from '../components/ZoomDialog.astro';
+import ResumeReading from '../components/ResumeReading.astro';
+import { useT, htmlLang, ogLocale, routes, LANGS, type Lang } from '../i18n/ui';
+import { perfil } from '../data/perfil';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  rail?: boolean;
+  /** Endereço desta página em cada idioma (para o menu de idiomas e para o Google). */
+  paths?: Record<Lang, string>;
+  /** Nome da imagem de prévia em /public/images/og/ (sem idioma e extensão). */
+  og?: string;
+  /** Nome desta página na trilha "Início > Página" (dados estruturados para o Google). */
+  crumb?: string;
+  /** Página fora do índice do Google (ex.: prévia do currículo). */
+  noindex?: boolean;
+}
+const { lang, title, description, rail = true, paths = routes.home, og = 'home', crumb, noindex = false } = Astro.props;
+const t = useT(lang);
+const pageTitle = title ?? t('meta.title');
+const desc = description ?? t('meta.description');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Imagem de prévia própria da página, no idioma certo; se não existir, usa a geral.
+const ogFile = `/images/og/${og}-${lang}.jpg`;
+const ogImage = new URL(fs.existsSync(`public${ogFile}`) ? ogFile : '/images/og.jpg', Astro.site);
+// Search Console: o código de verificação vem de uma variável de ambiente (ver README).
+const gscToken = import.meta.env.PUBLIC_GSC_TOKEN;
+// Dados estruturados (schema.org): dizem ao Google quem é a pessoa do site.
+const jobTitle = { pt: 'Estudante de Desenvolvimento de Sistemas', en: 'Systems Development student', es: 'Estudiante de Desarrollo de Sistemas' }[lang];
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'João Victor Pires',
+  alternateName: 'Ryujin',
+  url: new URL('/', Astro.site).href,
+  image: new URL('/images/joao.webp', Astro.site).href,
+  email: `mailto:${perfil.email}`,
+  jobTitle,
+  affiliation: { '@type': 'EducationalOrganization', name: 'Etec de Heliópolis' },
+  address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressRegion: 'SP', addressCountry: 'BR' },
+  sameAs: [perfil.github, perfil.linkedin],
+};
+// Trilha de navegação para o Google (BreadcrumbList), só fora da página inicial.
+const crumbLd = crumb
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('nav.inicio'), item: new URL(routes.home[lang], Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: crumb, item: canonical.href },
+      ],
+    }
+  : null;
+---
+<!doctype html>
+<html lang={htmlLang[lang]} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <PrefsInit />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {gscToken && <meta name="google-site-verification" content={gscToken} />}
+    <link rel="preload" href={fsLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={new URL(paths[l], Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.pt, Astro.site)} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+    {crumbLd && <script type="application/ld+json" set:html={JSON.stringify(crumbLd)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0B1430" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('meta.ogAlt')} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+    <script>
+      import { registerSW } from 'virtual:pwa-register';
+      registerSW({ immediate: true });
+    </script>
+  </head>
+  <body>
+    <CvdFilters />
+    <nav class="skip-links" aria-label={t('skip.label')}>
+      <a class="skip-link" href="#conteudo" accesskey="1">{t('skip')} <kbd>Alt+1</kbd></a>
+      <a class="skip-link" href="#site-nav" accesskey="2">{t('skip.menu')} <kbd>Alt+2</kbd></a>
+      <a class="skip-link" href="#rodape" accesskey="4">{t('skip.footer')} <kbd>Alt+4</kbd></a>
+    </nav>
+    <Sky />
+    {rail && <DragonRail lang={lang} />}
+    <Header lang={lang} paths={paths} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <ReadingGuide />
+    <ReadAloud lang={lang} />
+    <A11yPanel lang={lang} />
+    <CommandMenu lang={lang} paths={paths} />
+    <KeysDialog lang={lang} />
+    <ZoomDialog lang={lang} />
+    <ResumeReading lang={lang} />
+    <script>
+      import { readPrefs } from '../scripts/prefs';
+      import { loadVlibras, vlibrasState } from '../scripts/vlibras';
+      function syncLibras() {
+        const on = !!readPrefs().libras;
+        const st = vlibrasState();
+        if (on && (st === 'off' || st === 'error')) loadVlibras();
+        // O VLibras não tem como ser descarregado: ao desligar, a página recarrega sem ele.
+        if (!on && (st === 'ready' || st === 'loading')) location.reload();
+      }
+      syncLibras();
+      window.addEventListener('prefs-change', syncLibras);
+
+      // Atalhos do padrão eMAG (gov.br): Alt+1 conteúdo, Alt+2 menu, Alt+4 rodapé.
+      // Funciona com Alt, e também com Alt+Shift (Firefox) e Ctrl+Option (Mac).
+      const alvos: Record<string, string> = { '1': 'conteudo', '2': 'site-nav', '4': 'rodape' };
+      document.addEventListener('keydown', (e) => {
+        if (!e.altKey || e.metaKey) return;
+        const digit = e.code.startsWith('Digit') ? e.code.slice(5) : e.code.startsWith('Numpad') ? e.code.slice(6) : '';
+        const id = alvos[digit];
+        if (!id) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        e.preventDefault();
+        if (id === 'site-nav') {
+          const first = el.querySelector<HTMLElement>('a, button');
+          if (first && first.offsetParent !== null) return first.focus();
+          document.querySelector<HTMLButtonElement>('.menu-btn')?.focus();
+          return;
+        }
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus();
+        el.scrollIntoView({ block: 'start' });
+      });
+    </script>
+  </body>
+</html>

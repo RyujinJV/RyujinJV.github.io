@@ -1,0 +1,322 @@
+---
+// Página "Acessibilidade": o que o site oferece, como usar e como avisar de problemas (recomendação do eMAG).
+import { perfil } from '../data/perfil';
+import { homeHref, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const content = {
+  pt: {
+    home: 'Início', title: 'Acessibilidade', subject: 'Acessibilidade no site',
+    lead: 'Este site foi feito para que qualquer pessoa consiga ler e navegar, com mouse, teclado, toque ou leitor de tela. O objetivo é seguir a WCAG 2.2 no nível AA e as recomendações do eMAG, o modelo de acessibilidade do governo brasileiro.',
+    painelH: 'Painel de acessibilidade',
+    painelP: 'Abra pelo botão redondo no canto inferior esquerdo. Suas escolhas ficam salvas só neste navegador.',
+    recursos: [
+      ['Perfis prontos', 'Um toque liga um conjunto de ajustes: baixa visão, dislexia, TDAH e foco, ou sem movimento. Depois dá para ajustar cada item.'],
+      ['Tamanho do texto', 'Controle deslizante de 100% a 200%.'],
+      ['Fonte', 'Padrão do site, leitura fácil (Atkinson Hyperlegible, para baixa visão) ou OpenDyslexic (para dislexia).'],
+      ['Linhas mais curtas', 'Limita a largura do texto para os olhos não se perderem de uma linha para a outra.'],
+      ['Mais espaço no texto', 'Aumenta o espaço entre linhas, letras, palavras e parágrafos.'],
+      ['Sublinhar links', 'Todos os links ficam sublinhados, sem depender de cor.'],
+      ['Cores para daltonismo', 'Correção de cor para 8 tipos: protanopia, protanomalia, deuteranopia, deuteranomalia, tritanopia, tritanomalia, acromatopsia e acromatomalia.'],
+      ['Alto contraste', 'Cores mais fortes e fundo sem estrelas.'],
+      ['Desligar animações', 'Para tudo o que se mexe.'],
+      ['Esconder decoração', 'Tira o céu estrelado, a constelação e o dragão do fundo, deixando só o conteúdo.'],
+      ['Modo leitura', 'Uma coluna só, sem decoração, com texto maior e bem espaçado.'],
+      ['Guia de leitura', 'Uma faixa clara acompanha o mouse, o dedo ou o foco do teclado e escurece o resto.'],
+      ['Cursor grande', 'Seta e mãozinha de 48 px, com contorno para aparecer em qualquer fundo.'],
+      ['Ouvir a página', 'Lê o conteúdo em voz alta com a voz do seu navegador. Selecione um trecho antes para ouvir só ele.'],
+      ['Tradução em Libras (VLibras)', 'Tradutor gratuito do governo federal. Vem desligado e só é carregado se você ligar.'],
+    ],
+    sistemaH: 'O site segue o seu aparelho',
+    sistema: [
+      ['Reduzir movimento', 'Se o seu sistema pede menos movimento, as animações já começam desligadas.'],
+      ['Aumentar contraste', 'Se o seu sistema pede mais contraste, o alto contraste liga sozinho.'],
+      ['Contraste do Windows', 'Com o modo de alto contraste do Windows, o site usa as cores escolhidas por você no sistema.'],
+      ['Reduzir transparência', 'Se o sistema pede menos transparência, os fundos de vidro ficam sólidos.'],
+      ['Tema pela hora', 'Sem uma escolha sua, o tema segue a hora de São Paulo: céu ao amanhecer de dia, céu noturno à noite.'],
+    ],
+    ajudasH: 'Outras ajudas',
+    ajudas: [
+      ['Termos explicados', 'Palavras técnicas com sublinhado pontilhado abrem uma explicação curta ao tocar ou clicar.'],
+      ['Linguagem simples', 'A seção Sobre tem uma versão em linguagem simples, com frases curtas e sem termos técnicos.'],
+      ['Onde estou', 'O menu do topo destaca a seção que está na tela.'],
+      ['Continuar de onde parou', 'Na volta ao site, você pode pular para a seção onde parou. Fica guardado só neste navegador.'],
+      ['Ampliar imagens', 'Toque ou clique na foto para vê-la maior.'],
+      ['Menu de comandos', 'Ctrl + K (ou ⌘ + K no Mac) abre uma busca para ir a qualquer seção ou página. Também há um botão de lupa no topo.'],
+      ['Impressão', 'Ao imprimir, a página vira um documento limpo, sem decoração, com os endereços dos links escritos.'],
+    ],
+    atalhosH: 'Atalhos de teclado',
+    atalhosP: 'Os atalhos Alt + número são os mesmos dos sites do governo (gov.br). No Firefox use Alt + Shift + número; no Mac, Control + Option + número. Aperte ? em qualquer página para ver a lista.',
+    cols: ['Teclas', 'O que faz'],
+    atalhos: [
+      ['?', 'Abrir a lista de atalhos'],
+      ['Ctrl + K', 'Abrir o menu de comandos'],
+      ['Alt + 1', 'Ir para o conteúdo'],
+      ['Alt + 2', 'Ir para o menu'],
+      ['Alt + 4', 'Ir para o rodapé'],
+      ['Tab / Shift + Tab', 'Avançar e voltar entre links e botões'],
+      ['Esc', 'Fechar janelas, menus e explicações'],
+      ['Setas, Page Up, Page Down, Home e End', 'Rolar a página quando a cabeça do dragão está com foco'],
+      ['Enter', 'Voltar ao topo quando a cabeça do dragão está com foco'],
+    ],
+    dragaoH: 'O dragão de rolagem',
+    dragaoP: 'O dragão do lado direito é a barra de rolagem do site. Arraste a cabeça para subir ou descer, ou clique nela (sem arrastar) para voltar ao topo. As marcas no trilho mostram onde começa cada seção; clicar numa marca leva até ela. A rolagem normal continua funcionando: roda do mouse, teclado, toque e leitores de tela. Com as animações desligadas, o corpo do dragão aparece inteiro e parado.',
+    librasH: 'Libras e privacidade',
+    librasP: 'O VLibras é carregado do site vlibras.gov.br. Por isso ele vem desligado: enquanto você não ligar, o seu navegador não se comunica com o gov.br. Ao ligar, o texto que você pedir para traduzir é enviado aos servidores do governo. Ele precisa de internet e não funciona com o app offline. O site não usa cookies nem ferramentas de rastreamento.',
+    testeH: 'Como o site foi testado',
+    teste: [
+      'Verificador automático axe (WCAG 2.2 A e AA) em todas as páginas, nos temas escuro e claro, a cada mudança no código.',
+      'Testes automáticos do painel, do dragão, do menu de comandos e dos atalhos.',
+      'Navegação só pelo teclado, conferindo que o item com foco nunca fica escondido.',
+      'Conferência automática da árvore de acessibilidade: regiões, ordem dos títulos e nomes de botões e links.',
+      'Contraste de todas as cores de texto acima de 4,5 : 1.',
+    ],
+    revisao: 'Última revisão: dezembro de 2026.',
+    limitesH: 'Limites conhecidos',
+    limites: [
+      'O site ainda não foi testado por pessoas usando leitores de tela reais (NVDA, TalkBack e VoiceOver). Esse teste está planejado.',
+      'A correção de cores para daltonismo depende de filtros que alguns navegadores antigos não aceitam.',
+      'A leitura em voz alta usa as vozes instaladas no seu aparelho; a qualidade muda de um para outro.',
+      'O VLibras traduz do português. Nas versões em inglês e espanhol, ele traduz o texto como se fosse português.',
+      'O manual de identidade visual tem muitas imagens de exemplo; elas são decorativas e o texto ao lado explica cada uma.',
+    ],
+    contatoH: 'Encontrou um problema?',
+    contatoP: 'Se alguma parte do site for difícil de usar para você, me conte por e-mail e eu corrijo.',
+  },
+  en: {
+    home: 'Home', title: 'Accessibility', subject: 'Site accessibility',
+    lead: 'This site is built so that anyone can read and navigate it, with a mouse, keyboard, touch or screen reader. The goal is to meet WCAG 2.2 level AA and the recommendations of eMAG, the Brazilian government accessibility model.',
+    painelH: 'Accessibility panel',
+    painelP: 'Open it with the round button in the bottom-left corner. Your choices are saved only in this browser.',
+    recursos: [
+      ['Quick profiles', 'One tap turns on a set of adjustments: low vision, dyslexia, ADHD and focus, or no motion. You can then fine-tune each one.'],
+      ['Text size', 'A slider from 100% to 200%.'],
+      ['Font', 'Site default, easy reading (Atkinson Hyperlegible, for low vision) or OpenDyslexic (for dyslexia).'],
+      ['Shorter lines', 'Limits the text width so your eyes don’t get lost between lines.'],
+      ['More text spacing', 'More space between lines, letters, words and paragraphs.'],
+      ['Underline links', 'All links are underlined, so they don’t depend on color.'],
+      ['Colors for color blindness', 'Color correction for 8 types: protanopia, protanomaly, deuteranopia, deuteranomaly, tritanopia, tritanomaly, achromatopsia and achromatomaly.'],
+      ['High contrast', 'Stronger colors and a background without stars.'],
+      ['Turn off animations', 'Stops everything that moves.'],
+      ['Hide decoration', 'Removes the starry sky, the constellation and the background dragon, leaving only the content.'],
+      ['Reading mode', 'A single column, no decoration, with larger and well-spaced text.'],
+      ['Reading guide', 'A clear band follows the mouse, your finger or the keyboard focus and dims the rest.'],
+      ['Large cursor', '48 px arrow and hand, outlined to show on any background.'],
+      ['Listen to the page', 'Reads the content aloud with your browser’s voice. Select some text first to hear only that part.'],
+      ['Libras sign language (VLibras)', 'Free Brazilian government translator into Libras. Off by default and only loaded if you turn it on.'],
+    ],
+    sistemaH: 'The site follows your device',
+    sistema: [
+      ['Reduce motion', 'If your system asks for less motion, animations start turned off.'],
+      ['Increase contrast', 'If your system asks for more contrast, high contrast turns on by itself.'],
+      ['Windows contrast themes', 'With Windows high contrast mode, the site uses the colors you chose in the system.'],
+      ['Reduce transparency', 'If your system asks for less transparency, glass-like backgrounds become solid.'],
+      ['Theme by the hour', 'Unless you choose one, the theme follows the time in São Paulo: dawn sky by day, night sky at night.'],
+    ],
+    ajudasH: 'Other help',
+    ajudas: [
+      ['Explained terms', 'Technical words with a dotted underline open a short explanation when tapped or clicked.'],
+      ['Plain language', 'The About section has a plain-language version, with short sentences and no technical terms.'],
+      ['Where am I', 'The top menu highlights the section on the screen.'],
+      ['Continue where you stopped', 'When you come back, you can jump to the section where you stopped. It is saved only in this browser.'],
+      ['Enlarge images', 'Tap or click the photo to see it bigger.'],
+      ['Command menu', 'Ctrl + K (or ⌘ + K on a Mac) opens a search to go to any section or page. There is also a magnifier button at the top.'],
+      ['Printing', 'When printed, the page becomes a clean document, without decoration, with link addresses written out.'],
+    ],
+    atalhosH: 'Keyboard shortcuts',
+    atalhosP: 'The Alt + number shortcuts are the same as on Brazilian government sites (gov.br). In Firefox use Alt + Shift + number; on a Mac, Control + Option + number. Press ? on any page to see the list.',
+    cols: ['Keys', 'What it does'],
+    atalhos: [
+      ['?', 'Open the shortcut list'],
+      ['Ctrl + K', 'Open the command menu'],
+      ['Alt + 1', 'Go to the content'],
+      ['Alt + 2', 'Go to the menu'],
+      ['Alt + 4', 'Go to the footer'],
+      ['Tab / Shift + Tab', 'Move forward and back between links and buttons'],
+      ['Esc', 'Close dialogs, menus and explanations'],
+      ['Arrows, Page Up, Page Down, Home and End', 'Scroll the page when the dragon’s head has focus'],
+      ['Enter', 'Back to the top when the dragon’s head has focus'],
+    ],
+    dragaoH: 'The scroll dragon',
+    dragaoP: 'The dragon on the right is the site’s scrollbar. Drag its head to move up or down, or click it (without dragging) to go back to the top. Marks on the track show where each section starts; clicking a mark takes you there. Normal scrolling still works: mouse wheel, keyboard, touch and screen readers. With animations turned off, the dragon’s body is shown whole and still.',
+    librasH: 'Libras and privacy',
+    librasP: 'VLibras loads from vlibras.gov.br. That is why it is off by default: until you turn it on, your browser does not talk to gov.br. Once on, the text you ask it to translate is sent to government servers. It needs internet and does not work when the app is offline. The site uses no cookies and no tracking tools.',
+    testeH: 'How the site was tested',
+    teste: [
+      'Automated axe checker (WCAG 2.2 A and AA) on every page, in dark and light themes, on every code change.',
+      'Automated tests of the panel, the dragon, the command menu and the shortcuts.',
+      'Keyboard-only navigation, checking that the focused item is never hidden.',
+      'Automated check of the accessibility tree: regions, heading order, and names of buttons and links.',
+      'Contrast of all text colors above 4.5 : 1.',
+    ],
+    revisao: 'Last reviewed: December 2026.',
+    limitesH: 'Known limitations',
+    limites: [
+      'The site has not yet been tested by people using real screen readers (NVDA, TalkBack and VoiceOver). That test is planned.',
+      'Color-blindness correction relies on filters that some older browsers don’t support.',
+      'Read-aloud uses the voices installed on your device; quality varies.',
+      'VLibras translates from Portuguese. On the English and Spanish versions, it treats the text as Portuguese.',
+      'The brand guide has many example images; they are decorative and the text next to each one explains it.',
+    ],
+    contatoH: 'Found a problem?',
+    contatoP: 'If any part of the site is hard for you to use, tell me by email and I will fix it.',
+  },
+  es: {
+    home: 'Inicio', title: 'Accesibilidad', subject: 'Accesibilidad del sitio',
+    lead: 'Este sitio está hecho para que cualquier persona pueda leer y navegar, con mouse, teclado, pantalla táctil o lector de pantalla. El objetivo es cumplir la WCAG 2.2 en el nivel AA y las recomendaciones de eMAG, el modelo de accesibilidad del gobierno de Brasil.',
+    painelH: 'Panel de accesibilidad',
+    painelP: 'Ábrelo con el botón redondo en la esquina inferior izquierda. Tus elecciones se guardan solo en este navegador.',
+    recursos: [
+      ['Perfiles listos', 'Un toque activa un conjunto de ajustes: baja visión, dislexia, TDAH y enfoque, o sin movimiento. Después puedes ajustar cada uno.'],
+      ['Tamaño del texto', 'Control deslizante de 100% a 200%.'],
+      ['Fuente', 'La del sitio, lectura fácil (Atkinson Hyperlegible, para baja visión) u OpenDyslexic (para dislexia).'],
+      ['Líneas más cortas', 'Limita el ancho del texto para que la vista no se pierda entre líneas.'],
+      ['Más espacio en el texto', 'Más espacio entre líneas, letras, palabras y párrafos.'],
+      ['Subrayar enlaces', 'Todos los enlaces quedan subrayados, sin depender del color.'],
+      ['Colores para daltonismo', 'Corrección de color para 8 tipos: protanopia, protanomalía, deuteranopia, deuteranomalía, tritanopia, tritanomalía, acromatopsia y acromatomalía.'],
+      ['Alto contraste', 'Colores más fuertes y fondo sin estrellas.'],
+      ['Apagar animaciones', 'Detiene todo lo que se mueve.'],
+      ['Ocultar decoración', 'Quita el cielo estrellado, la constelación y el dragón del fondo, y deja solo el contenido.'],
+      ['Modo lectura', 'Una sola columna, sin decoración, con texto más grande y bien espaciado.'],
+      ['Guía de lectura', 'Una franja clara sigue al mouse, al dedo o al foco del teclado y oscurece el resto.'],
+      ['Cursor grande', 'Flecha y mano de 48 px, con contorno para verse en cualquier fondo.'],
+      ['Escuchar la página', 'Lee el contenido en voz alta con la voz de tu navegador. Selecciona un fragmento antes para escuchar solo ese.'],
+      ['Traducción a Libras (VLibras)', 'Traductor gratuito del gobierno de Brasil a la lengua de señas brasileña. Viene apagado y solo se carga si lo activas.'],
+    ],
+    sistemaH: 'El sitio sigue tu dispositivo',
+    sistema: [
+      ['Reducir movimiento', 'Si tu sistema pide menos movimiento, las animaciones empiezan apagadas.'],
+      ['Aumentar contraste', 'Si tu sistema pide más contraste, el alto contraste se activa solo.'],
+      ['Contraste de Windows', 'Con el modo de alto contraste de Windows, el sitio usa los colores que elegiste en el sistema.'],
+      ['Reducir transparencia', 'Si tu sistema pide menos transparencia, los fondos tipo vidrio se vuelven sólidos.'],
+      ['Tema según la hora', 'Si no eliges uno, el tema sigue la hora de São Paulo: cielo del amanecer de día, cielo nocturno de noche.'],
+    ],
+    ajudasH: 'Otras ayudas',
+    ajudas: [
+      ['Términos explicados', 'Las palabras técnicas con subrayado punteado abren una explicación corta al tocarlas o hacer clic.'],
+      ['Lenguaje sencillo', 'La sección Sobre mí tiene una versión en lenguaje sencillo, con frases cortas y sin términos técnicos.'],
+      ['Dónde estoy', 'El menú superior destaca la sección que está en pantalla.'],
+      ['Seguir donde te quedaste', 'Al volver al sitio, puedes saltar a la sección donde te quedaste. Se guarda solo en este navegador.'],
+      ['Ampliar imágenes', 'Toca o haz clic en la foto para verla más grande.'],
+      ['Menú de comandos', 'Ctrl + K (o ⌘ + K en Mac) abre una búsqueda para ir a cualquier sección o página. También hay un botón de lupa arriba.'],
+      ['Impresión', 'Al imprimir, la página se convierte en un documento limpio, sin decoración, con las direcciones de los enlaces escritas.'],
+    ],
+    atalhosH: 'Atajos de teclado',
+    atalhosP: 'Los atajos Alt + número son los mismos de los sitios del gobierno de Brasil (gov.br). En Firefox usa Alt + Shift + número; en Mac, Control + Option + número. Presiona ? en cualquier página para ver la lista.',
+    cols: ['Teclas', 'Qué hace'],
+    atalhos: [
+      ['?', 'Abrir la lista de atajos'],
+      ['Ctrl + K', 'Abrir el menú de comandos'],
+      ['Alt + 1', 'Ir al contenido'],
+      ['Alt + 2', 'Ir al menú'],
+      ['Alt + 4', 'Ir al pie de página'],
+      ['Tab / Shift + Tab', 'Avanzar y retroceder entre enlaces y botones'],
+      ['Esc', 'Cerrar ventanas, menús y explicaciones'],
+      ['Flechas, Page Up, Page Down, Home y End', 'Desplazar la página cuando la cabeza del dragón tiene el foco'],
+      ['Enter', 'Volver arriba cuando la cabeza del dragón tiene el foco'],
+    ],
+    dragaoH: 'El dragón de desplazamiento',
+    dragaoP: 'El dragón del lado derecho es la barra de desplazamiento del sitio. Arrastra la cabeza para subir o bajar, o haz clic en ella (sin arrastrar) para volver arriba. Las marcas en el riel muestran dónde empieza cada sección; al hacer clic en una marca vas hasta ella. El desplazamiento normal sigue funcionando: rueda del mouse, teclado, pantalla táctil y lectores de pantalla. Con las animaciones apagadas, el cuerpo del dragón aparece entero y quieto.',
+    librasH: 'Libras y privacidad',
+    librasP: 'VLibras se carga desde vlibras.gov.br. Por eso viene apagado: mientras no lo actives, tu navegador no se comunica con gov.br. Al activarlo, el texto que pidas traducir se envía a los servidores del gobierno. Necesita internet y no funciona con la app sin conexión. El sitio no usa cookies ni herramientas de rastreo.',
+    testeH: 'Cómo se probó el sitio',
+    teste: [
+      'Verificador automático axe (WCAG 2.2 A y AA) en todas las páginas, en los temas oscuro y claro, con cada cambio en el código.',
+      'Pruebas automáticas del panel, del dragón, del menú de comandos y de los atajos.',
+      'Navegación solo con teclado, comprobando que el elemento con foco nunca queda oculto.',
+      'Revisión automática del árbol de accesibilidad: regiones, orden de los títulos y nombres de botones y enlaces.',
+      'Contraste de todos los colores de texto por encima de 4,5 : 1.',
+    ],
+    revisao: 'Última revisión: diciembre de 2026.',
+    limitesH: 'Límites conocidos',
+    limites: [
+      'El sitio todavía no fue probado por personas que usan lectores de pantalla reales (NVDA, TalkBack y VoiceOver). Esa prueba está planeada.',
+      'La corrección de color para daltonismo depende de filtros que algunos navegadores antiguos no aceptan.',
+      'La lectura en voz alta usa las voces instaladas en tu dispositivo; la calidad cambia de uno a otro.',
+      'VLibras traduce desde el portugués. En las versiones en inglés y español, trata el texto como si fuera portugués.',
+      'El manual de identidad visual tiene muchas imágenes de ejemplo; son decorativas y el texto al lado explica cada una.',
+    ],
+    contatoH: '¿Encontraste un problema?',
+    contatoP: 'Si alguna parte del sitio te resulta difícil de usar, cuéntame por correo y lo corrijo.',
+  },
+};
+const c = content[lang];
+const mail = `mailto:${perfil.email}?subject=${encodeURIComponent(c.subject)}`;
+---
+<article class="wrap a11y-page">
+  <p class="crumb"><a href={homeHref(lang)}>{c.home}</a> / {c.title}</p>
+  <h1>{c.title}</h1>
+  <p class="lead">{c.lead}</p>
+
+  <section aria-labelledby="h-painel">
+    <h2 id="h-painel">{c.painelH}</h2>
+    <p>{c.painelP}</p>
+    <dl class="features">{c.recursos.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <section aria-labelledby="h-sistema">
+    <h2 id="h-sistema">{c.sistemaH}</h2>
+    <dl class="features">{c.sistema.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <section aria-labelledby="h-ajudas">
+    <h2 id="h-ajudas">{c.ajudasH}</h2>
+    <dl class="features">{c.ajudas.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <section aria-labelledby="h-atalhos">
+    <h2 id="h-atalhos">{c.atalhosH}</h2>
+    <p>{c.atalhosP}</p>
+    <table>
+      <thead><tr><th scope="col">{c.cols[0]}</th><th scope="col">{c.cols[1]}</th></tr></thead>
+      <tbody>{c.atalhos.map(([k, d]) => <tr><th scope="row"><kbd>{k}</kbd></th><td>{d}</td></tr>)}</tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="h-dragao">
+    <h2 id="h-dragao">{c.dragaoH}</h2>
+    <p>{c.dragaoP}</p>
+  </section>
+
+  <section aria-labelledby="h-libras">
+    <h2 id="h-libras">{c.librasH}</h2>
+    <p>{c.librasP}</p>
+  </section>
+
+  <section aria-labelledby="h-teste">
+    <h2 id="h-teste">{c.testeH}</h2>
+    <ul class="plain">{c.teste.map((x) => <li>{x}</li>)}</ul>
+    <p class="muted">{c.revisao}</p>
+  </section>
+
+  <section aria-labelledby="h-limites">
+    <h2 id="h-limites">{c.limitesH}</h2>
+    <ul class="plain">{c.limites.map((x) => <li>{x}</li>)}</ul>
+  </section>
+
+  <section aria-labelledby="h-contato">
+    <h2 id="h-contato">{c.contatoH}</h2>
+    <p>{c.contatoP}</p>
+    <p><a href={mail}>{perfil.email}</a></p>
+  </section>
+</article>
+
+<style>
+  .a11y-page { padding-block: 3.5rem 6rem; display: grid; gap: 1.4rem; }
+  .crumb { color: var(--muted); }
+  h1 { font-size: clamp(2.4rem, 1.8rem + 2.6vw, 4rem); color: var(--gold); line-height: 1.05; }
+  .lead { font-size: var(--step-1); line-height: 1.5; }
+  section { padding-top: 2.5rem; display: grid; gap: 1rem; }
+  section h2 { font-size: var(--step-2); }
+  .features { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.2rem 2rem; }
+  .features div { border-top: 1px solid var(--horizon); padding-top: 0.8rem; }
+  .features dt { font-weight: 600; }
+  .features dd { margin: 0.25rem 0 0; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; max-width: 46rem; }
+  th, td { text-align: left; padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--horizon); vertical-align: top; }
+  thead th { color: var(--muted); font-weight: 600; }
+  kbd { font-family: var(--font-mono); font-size: 0.92em; border: 1px solid var(--horizon); border-bottom-width: 2px; border-radius: 6px; padding: 0.1rem 0.4rem; white-space: nowrap; }
+  .plain { padding-left: 1.3rem; margin: 0; display: grid; gap: 0.4rem; max-width: var(--measure); }
+  .muted { color: var(--muted); }
+</style>
