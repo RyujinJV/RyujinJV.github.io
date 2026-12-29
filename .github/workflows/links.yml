@@ -29,6 +29,7 @@ jobs:
             --exclude-path dist/sw.js
             --exclude 'linkedin\.com'
             --exclude 'vlibras\.gov\.br'
+            --exclude 'ticemtrilhas\.org\.br'
             --max-retries 3
             'dist/**/*.html'
           fail: true
