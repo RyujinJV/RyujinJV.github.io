@@ -84,7 +84,7 @@ const crumbLd = crumb
     {gscToken && <meta name="google-site-verification" content={gscToken} />}
     <link rel="preload" href={fsLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {LANGS.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={new URL(paths[l], Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(paths.pt, Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -96,7 +96,7 @@ const crumbLd = crumb
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
